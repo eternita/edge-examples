@@ -157,7 +157,7 @@ directly, and 443 answers. `KEEP=1 ./smoke-test.sh` leaves it running to poke at
 
 ## Version note
 
-`FC_IMAGE` in [`docker/.env.example`](docker/.env.example) pins `frontcache-server:2.13.0`, which
+`FC_IMAGE` in [`docker/.env.example`](docker/.env.example) pins `frontcache-server:2.14.0`, which
 is Frontcache alone — plain HTTP on 9080, no nginx inside it.
 
 On **2.5.1 and earlier** that plain tag was nginx + Frontcache on 80/443, and the Frontcache-only
