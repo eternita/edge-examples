@@ -1,0 +1,25 @@
+Content-Type:text/html;charset=utf-8
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge Supply</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/shop.css">
+</head>
+<body>
+<div class="topbar">
+<fc:include url="/fragments/header"/>
+</div>
+<main>
+<section class="hero fallback">
+<h1>We will be right back</h1>
+<p>The shop is having trouble right now. Pages you have seen recently still work - try a category above.</p>
+</section>
+<!-- Edge Supply, chapter 9: frontcache/fallbacks/home.html, served by the edge (fallbacks.conf) when
+     the origin fails and the home page is not in the cache. Its include is still resolved, so the
+     header above came from the edge's cache. -->
+</main>
+</body>
+</html>

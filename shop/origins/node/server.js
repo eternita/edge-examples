@@ -19,6 +19,7 @@ const DELAY_MS = Number(process.env.ORIGIN_DELAY_MS ?? 150);
 const SEARCH_DELAY_MS = 800;
 const EDGE_URLS = (process.env.EDGE_URLS || 'http://edge:9080').split(',').map((s) => s.trim()).filter(Boolean);
 const FC_API_KEY = process.env.FC_API_KEY || 'CHANGE_ME';
+const COMBINE = (process.env.COMBINE || 'on').toLowerCase() !== 'off';
 const LANG = 'node';
 const SESSION_COOKIE = 'shop_session';
 
@@ -44,7 +45,7 @@ function resetStats() {
   stats = { lang: LANG, since: new Date().toISOString(), requests: {}, queries: 0, combine: { batches: 0, parts: 0 }, beacons: 0 };
 }
 resetStats();
-let chaos = { mode: 'ok', ms: 0 };
+let chaos = { mode: 'ok', ms: 0, path: '/' };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -76,7 +77,7 @@ function fc(res, maxage, tags, refresh) {
 }
 
 function html(res, template, view, status = 200) {
-  res.status(status).type('text/html; charset=utf-8').send(Mustache.render(template, { rendered: rendered(), ...view }, partials));
+  res.status(status).type('text/html; charset=utf-8').send(Mustache.render(template, { rendered: rendered(), combine: COMBINE, ...view }, partials));
 }
 
 function notFound(res) {
@@ -117,16 +118,18 @@ app.set('query parser', 'simple');
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 
-// Count every request by its route (§6.1), and apply chaos (§6.2) to everything but the
-// instrumentation itself and the health check.
+// Count every request by its route (§6.1), and apply chaos (§6.2) to everything under chaos.path
+// but the instrumentation itself and the health check.
 function route(method, pattern, name, handler) {
   const key = `${method.toUpperCase()} ${name}`;
   app[method](pattern, async (req, res, next) => {
     stats.requests[key] = (stats.requests[key] || 0) + 1;
     try {
-      if (chaos.mode === 'slow') await sleep(chaos.ms);
-      if (chaos.mode === 'error') { res.status(500).type('text/plain').send('chaos: error\n'); return; }
-      if (chaos.mode === 'down') { req.socket.destroy(); return; }
+      if (req.path.startsWith(chaos.path)) {
+        if (chaos.mode === 'slow') await sleep(chaos.ms);
+        if (chaos.mode === 'error') { res.status(500).type('text/plain').send('chaos: error\n'); return; }
+        if (chaos.mode === 'down') { req.socket.destroy(); return; }
+      }
       await handler(req, res, next);
     } catch (e) { next(e); }
   });
@@ -231,7 +234,8 @@ async function combinedProductCards(req, res) {
 route('get', '/fragments/stock', '/fragments/stock', async (req, res) => {
   const [p] = await query([Number(req.query.id)]);
   if (!p) { fc(res, '0'); res.status(404).type('text/plain').send('no such product\n'); return; }
-  fc(res, '10s', `stock-${p.id}`);
+  // soft: once the 10 s are up, the edge keeps serving the old line while ONE request refreshes it
+  fc(res, '10s', `stock-${p.id}`, 'soft');
   html(res, fragments.stock, { stock: p.stock, out: p.stock === 0, low: p.stock > 0 && p.stock <= 5, plenty: p.stock > 5 });
 });
 
@@ -388,8 +392,10 @@ app.get('/origin/chaos', (req, res) => res.json(chaos));
 app.post('/origin/chaos', (req, res) => {
   const mode = req.body && req.body.mode;
   if (!['ok', 'slow', 'error', 'down'].includes(mode)) { res.status(400).json({ error: 'mode is one of ok, slow, error, down' }); return; }
+  const chaosPath = (req.body && req.body.path) ?? '/';
+  if (typeof chaosPath !== 'string' || !chaosPath.startsWith('/')) { res.status(400).json({ error: 'path is a prefix starting with /' }); return; }
   const ms = Number((req.body && req.body.ms) ?? 3000);
-  chaos = { mode, ms: mode === 'slow' ? (Number.isFinite(ms) && ms >= 0 ? ms : 3000) : 0 };
+  chaos = { mode, ms: mode === 'slow' ? (Number.isFinite(ms) && ms >= 0 ? ms : 3000) : 0, path: chaosPath };
   res.json(chaos);
 });
 
@@ -405,6 +411,6 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 });
 
 const server = app.listen(PORT, () => {
-  console.log(`Edge Supply origin (${LANG}) on :${PORT}, ORIGIN_DELAY_MS=${DELAY_MS}, edges ${EDGE_URLS.join(', ')}`);
+  console.log(`Edge Supply origin (${LANG}) on :${PORT}, ORIGIN_DELAY_MS=${DELAY_MS}, COMBINE=${COMBINE ? 'on' : 'off'}, edges ${EDGE_URLS.join(', ')}`);
 });
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => server.close(() => process.exit(0)));

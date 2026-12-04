@@ -27,6 +27,7 @@ natively.
 | `ORIGIN_DELAY_MS` | `150` | the cost of one "database query" (§6.1) |
 | `EDGE_URLS` | `http://edge:9080` | comma-separated edge base URLs, each one invalidated by `/admin/price` (§8) |
 | `FC_API_KEY` | `CHANGE_ME` | sent as `Authorization: Bearer <key>` to the edges' management API |
+| `COMBINE` | `on` | `off` leaves `combine="true"` out of the pages' product-card includes (§7), for chapter 7's comparison |
 
 The origin reports its language as the lower-case directory name (`node`, `python`, `go`, ...), both in render
 stamps and in `/origin/stats`.
@@ -40,8 +41,9 @@ HTML escaping. A template is named by its path under `templates/` without `.must
 - `partials/<name>` is reached as `{{> name}}` from any template. A route never renders a partial directly.
 
 **Every template's view gets `rendered`**: the render stamp, `HH:MM:SS.mmm by <lang>`, in UTC, taken when the route
-renders it. Every page view also gets `title` (for `<title>`) and `beaconPage` (the `page` of its beacon include:
-`home`, `category-<slug>`, `product-<id>`, `search`, `login`, `account`, `cart`, `checkout`, `not-found`).
+renders it. Every page view also gets `title` (for `<title>`), `beaconPage` (the `page` of its beacon include:
+`home`, `category-<slug>`, `product-<id>`, `search`, `login`, `account`, `cart`, `checkout`, `not-found`) and
+`combine` (`true` unless `COMBINE=off`).
 
 `data/products.json` holds `categories` (`slug`, `name`, `color`) and 96 `products` (`id`, `category`, `name`,
 `price`, `stock`, `color`, `specs` {`material`, `weight`, `warranty`, `sku`}). `price` is a string with two decimals.
@@ -53,7 +55,7 @@ the name, the first two, upper case (`Ridge Screwdriver Set` → `RS`).
 ## 4. Routes
 
 Every response of a route below carries `x-frontcache-component-maxage` with the exact value given, **including
-`0`**. A route with tags carries `x-frontcache-component-tags`, and `/p/{id}` also carries
+`0`**. A route with tags carries `x-frontcache-component-tags`, and `/p/{id}` and `/fragments/stock` also carry
 `x-frontcache-component-refresh: soft`. HTML is `text/html; charset=utf-8`. An unknown category or product, and any
 unknown path, answers `404` with `pages/not-found` and maxage `0`.
 
@@ -124,7 +126,7 @@ rule), so a visitor never sees it.
   "queries": 3,
   "combine": { "batches": 1, "parts": 24 },
   "beacons": 5,
-  "chaos": { "mode": "ok", "ms": 0 }
+  "chaos": { "mode": "ok", "ms": 0, "path": "/" }
 }
 ```
 
@@ -144,11 +146,13 @@ rule), so a visitor never sees it.
 
 ### 6.2 `POST /origin/chaos`
 
-Body `{"mode": "ok" | "slow" | "error" | "down", "ms": 3000}`, `application/json`. It answers the new state
-`{"mode", "ms"}`, and `400` for an unknown mode. `ms` matters only for `slow`, where it defaults to 3000; it is `0`
-otherwise. `GET /origin/chaos` answers the current state.
+Body `{"mode": "ok" | "slow" | "error" | "down", "ms": 3000, "path": "/fragments/stock"}`, `application/json`. It
+answers the new state `{"mode", "ms", "path"}`, and `400` for an unknown mode or a `path` that does not start with
+`/`. `ms` matters only for `slow`, where it defaults to 3000; it is `0` otherwise. `path` is a prefix of the request
+path and defaults to `/`: only requests whose path starts with it are subject to chaos, so a chapter can slow down one
+fragment and leave the rest of the page alone. `GET /origin/chaos` answers the current state.
 
-| mode | every route of §4 then... |
+| mode | every route of §4 under `path` then... |
 |---|---|
 | `ok` | behaves normally |
 | `slow` | waits `ms` before handling the request |
@@ -162,7 +166,9 @@ back.
 
 `/fragments/product-card` implements the combine contract of Frontcache's
 [include-combining.md](https://github.com/eternita/frontcache/blob/main/docs/include-combining.md) §4-§5. A request
-carrying `fc-combine` is a combined request:
+carrying `fc-combine` is a combined request. The pages that show cards (`/`, `/c/{category}`, `/search`) ask for it
+with `combine="true"` on each card's include, unless `COMBINE=off` (§2): then they write the same includes without
+it, and the edge fetches the cards one by one.
 
 1. `fc-combine` must be `1` and `fc-parts` an integer `n` from 1 to 100, with every `fc-part-0` ... `fc-part-{n-1}`
    present. Otherwise answer `400`.

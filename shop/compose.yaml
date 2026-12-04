@@ -2,6 +2,7 @@
 #
 #   docker compose up -d --wait          the store at http://localhost:8080
 #   docker compose --profile tests run --rm tests
+#   docker compose --profile load run --rm load     (tutorial chapter 10)
 #
 #   browser ──▶ edge :8080 ──▶ origin :8000      (the edge is Frontcache, the origin is the shop)
 #                  ▲
@@ -21,6 +22,7 @@ services:
       ORIGIN_DELAY_MS: "${ORIGIN_DELAY_MS:-150}"
       EDGE_URLS: "http://edge:9080"
       FC_API_KEY: "${FC_API_KEY:-CHANGE_ME}"
+      COMBINE: "${COMBINE:-on}"
     ports:
       - "8000:8000"
 
@@ -32,6 +34,8 @@ services:
       # The edge config, annotated by chapter. A bind mount, so an edit here is what the edge runs
       # after a reload (action=reload-*) or a restart, and the console's config screens write here.
       - ./frontcache/conf:/opt/frontcache-server/FRONTCACHE_HOME/conf
+      # What the edge serves when the origin fails and the cache has nothing (conf/fallbacks.conf).
+      - ./frontcache/fallbacks:/opt/frontcache-server/FRONTCACHE_HOME/fallbacks
       - edge-cache:/opt/frontcache-server/FRONTCACHE_HOME/cache
       - edge-logs:/opt/frontcache-server/FRONTCACHE_HOME/logs
     healthcheck:
@@ -66,10 +70,29 @@ services:
     environment:
       HURL_VARIABLE_origin: "http://origin:8000"
       HURL_VARIABLE_edge: "http://edge:9080"
+      HURL_VARIABLE_console: "http://console:7080"
       HURL_VARIABLE_api_key: "${FC_API_KEY:-CHANGE_ME}"
     # One file at a time: the edge files share one cache and one origin's counters.
     # Run a subset with: docker compose --profile tests run --rm tests --test edge/chapter-05.hurl
-    command: ["--test", "--jobs", "1", "--glob", "origin/*.hurl", "--glob", "edge/*.hurl"]
+    command: ["--test", "--jobs", "1", "--glob", "clean-start.hurl", "--glob", "origin/*.hurl", "--glob", "edge/*.hurl"]
+    depends_on:
+      edge:
+        condition: service_healthy
+
+  # A load generator, for the A/B of tutorial chapter 10. Not started by `up`. It runs on the compose
+  # network, so it reaches the edge and the origin by name, as the tests do:
+  #   docker compose --profile load run --rm load                                  # the edge
+  #   LOAD_URL=http://origin:8000/p/5 docker compose --profile load run --rm load  # the origin
+  load:
+    profiles: ["load"]
+    image: ghcr.io/hatoo/oha:1.17.0
+    command:
+      - "--no-tui"
+      - "-z"
+      - "${LOAD_DURATION:-10s}"
+      - "-c"
+      - "${LOAD_CONNECTIONS:-20}"
+      - "${LOAD_URL:-http://edge:9080/p/5}"
     depends_on:
       edge:
         condition: service_healthy

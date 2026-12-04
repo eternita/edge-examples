@@ -68,6 +68,7 @@ HTTP 200
 [Asserts]
 header "x-frontcache-component-maxage" == "10s"
 header "x-frontcache-component-tags" == "stock-7"
+header "x-frontcache-component-refresh" == "soft"
 body contains "class=\"stock"
 
 GET {{origin}}/fragments/specs?id=7

@@ -6,7 +6,7 @@
 <fc:include url="/fragments/promo" client="!customer"/>
 <h2>Featured</h2>
 <div class="grid">
-{{#featured}}<fc:include url="/fragments/product-card?id={{id}}" combine="true"/>
+{{#featured}}<fc:include url="/fragments/product-card?id={{id}}"{{#combine}} combine="true"{{/combine}}/>
 {{/featured}}</div>
 <h2>Shop by category</h2>
 <ul class="categories">{{#categories}}<li><a href="/c/{{slug}}" style="--c: {{color}}">{{name}}</a></li>{{/categories}}</ul>

@@ -44,15 +44,17 @@ cd frontcache-spring && mvn spring-boot:run    # Spring Boot 3.x :8080 -> /examp
 ### The shop
 
 `shop/` is **Edge Supply**: one store defined in `shop/SPEC.md`, an origin per language under `shop/origins/<lang>/`
-(only `node` so far, the reference), the published edge and console images, and a Hurl suite.
+(only `node` so far, the reference), the published edge and console images, a Hurl suite, and the tutorial in
+`shop/tutorial/` (chapters 0-10 so far, one `tests/edge/chapter-NN.hurl` each).
 
 ```bash
 cd shop && docker compose up -d --wait                  # store :8080 (edge), :8000 (origin), console 127.0.0.1:7080
 docker compose --profile tests run --rm tests           # tests/origin (the contract) + tests/edge (one per chapter)
+docker compose --profile load run --rm load             # oha against the edge; LOAD_URL=http://origin:8000/p/5 for the origin
 ```
 
 - **Shared, never per language:** `templates/` (Mustache), `data/products.json`, `static/`, `frontcache/conf/`,
-  `tests/`. An origin owns only routing, headers, sessions, the combine handler and `/origin/*`. A behaviour change
+  `frontcache/fallbacks/`, `tests/`, `tutorial/`. An origin owns only routing, headers, sessions, the combine handler and `/origin/*`. A behaviour change
   goes into `SPEC.md` and `tests/origin/` first, then into every origin.
 - **`tests/origin/` is the definition of done** for an origin. Where `SPEC.md` and the suite disagree, fix the spec.
 - **`frontcache/conf/` is the release's shipped config** with the shop's changes marked `Edge Supply`. When the
@@ -60,6 +62,9 @@ docker compose --profile tests run --rm tests           # tests/origin (the cont
   image) and re-apply the marked changes, so the files stay a fresh install's plus the shop's.
 - **`/origin/stats` is the tutorial's number.** Keep its keys stable (`"<METHOD> <route>"`): chapter tests and the
   tutorial quote them.
+- **A chapter and its test change together.** `tutorial/NN-*.md` says what `tests/edge/chapter-NN.hurl` asserts; a
+  number that moves in one moves in the other. A chapter that turns chaos on or opens a breaker resets them first
+  (`tests/clean-start.hurl` does it for the whole suite), so one failed run does not fail the next.
 - CI: `.github/workflows/shop.yml` runs the stack and the suite per origin language.
 
 The front-door example has an executable check of its own (it needs Docker, so nothing runs it in CI):
