@@ -11,6 +11,8 @@
 #
 # The origin also publishes :8000 on the host, so the tutorial can compare the two and read
 # /origin/stats. SHOP_LANG picks the origin implementation; nothing else changes with it.
+# compose.filter.yaml, added on top of this file, runs the Java origin with Frontcache inside it instead
+# of the edge container (topology #1).
 name: edge-supply
 
 services:

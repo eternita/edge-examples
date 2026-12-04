@@ -57,7 +57,7 @@ X-Forwarded-For: 203.0.113.16
 User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36
 Accept-Language: en-US,en;q=0.9
 [Options]
-retry: 25
+retry: 40
 retry-interval: 0
 HTTP 429
 [Asserts]

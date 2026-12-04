@@ -1,5 +1,6 @@
 # Edge Supply: bring the stack up with each origin language, run the Hurl suite against it, then the traffic
-# simulator with its expectations (traffic/README.md).
+# simulator with its expectations (traffic/README.md). `java-filter` is the Java origin with Frontcache inside it
+# (topology #1, compose.filter.yaml) instead of behind the standalone edge.
 name: shop
 
 on:
@@ -12,13 +13,15 @@ on:
 jobs:
   suite:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # the Rust and Java origins build from source, cold, in a few minutes
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        lang: [node]
+        origin: [node, python, go, rust, php, java, java-filter]
     env:
-      SHOP_LANG: ${{ matrix.lang }}
+      SHOP_LANG: ${{ matrix.origin == 'java-filter' && 'java' || matrix.origin }}
+      COMPOSE_FILE: ${{ matrix.origin == 'java-filter' && 'compose.yaml:compose.filter.yaml' || 'compose.yaml' }}
     defaults:
       run:
         working-directory: shop

@@ -6,9 +6,18 @@ SEO version, signed-in customers stop seeing the sign-up offer, and a price chan
 that show it. A traffic simulator plays scrapers, a search flood, a credential stuffer and a scanner against it, and
 the edge's guard turns each one away before it reaches the origin.
 
-The store is defined once, in [SPEC.md](SPEC.md), and the origin is meant to exist in several languages. **Node** is
-the first and the reference. Python, Go, Rust, Java and PHP follow. Changing the language changes nothing else: the
-edge, its config, the templates and the tests are the same for all of them.
+The store is defined once, in [SPEC.md](SPEC.md), and its origin exists in six languages. Changing the language
+changes nothing else: the edge, its config, the templates and the tests are the same for all of them, and the same
+suite passes against each.
+
+| `SHOP_LANG` | stack | |
+|---|---|---|
+| `node` | Express 5 | [origins/node](origins/node/) - the reference implementation |
+| `python` | Flask 3 on gunicorn | [origins/python](origins/python/README.md) |
+| `go` | `net/http`, the standard library | [origins/go](origins/go/README.md) |
+| `rust` | axum and tokio | [origins/rust](origins/rust/README.md) |
+| `php` | plain PHP 8 on Apache, APCu for the shared state | [origins/php](origins/php/README.md) |
+| `java` | Spring Boot 3; also runs Frontcache **inside** itself, as a servlet filter | [origins/java](origins/java/README.md) |
 
 ## Run it
 
@@ -25,8 +34,24 @@ docker compose up -d --wait
 | http://localhost:8000 | the same store straight from the origin, plus its counters at `/origin/stats` |
 | http://localhost:7080 | the Frontcache console: realtime stats, cached keys, config (bound to 127.0.0.1) |
 
-The first `up` builds the origin image, which takes about a minute. `docker compose down -v` removes everything,
-including the edge's cache.
+The first `up` builds the origin image from source: under a minute for Node, Python, Go and PHP, a few minutes for
+Rust and Java. `docker compose down -v` removes everything, including the edge's cache.
+
+Another language is one variable away, either in `.env` or for a single command:
+
+```bash
+docker compose down -v
+SHOP_LANG=go docker compose up -d --build --wait
+```
+
+**The same store with Frontcache inside the app.** Everything above is Frontcache's topology #2, a standalone edge in
+front of an origin in any language. The Java origin can also run topology #1, Frontcache as a servlet filter in the
+app itself with no edge container. `compose.filter.yaml` swaps it in, on the same ports, and the tests, the console
+and the simulator work unchanged (see [origins/java](origins/java/README.md#with-the-filter-inside-topology-1)):
+
+```bash
+docker compose -f compose.yaml -f compose.filter.yaml up -d --build --wait
+```
 
 To see fragment caching, tick **show render stamps** in the footer. Every fragment then shows when, and by which
 origin language, it was rendered. Reload: the header's stamp stays put, the cart badge's changes on every view, and
@@ -82,6 +107,7 @@ docker compose --profile traffic run --rm traffic all
 shop/
   SPEC.md              what an origin implements: routes, headers, sessions, counters, combining
   compose.yaml         origin + edge + console; `tests`, `load` and `traffic` profiles; the `cdn` network
+  compose.filter.yaml  on top of compose.yaml: the Java origin with Frontcache inside, instead of the edge
   .env.example         SHOP_LANG, FC_VERSION, ORIGIN_DELAY_MS, COMBINE, FC_API_KEY
   tutorial/            the chapters
   templates/           Mustache pages, fragments and partials, shared by every origin
@@ -90,7 +116,7 @@ shop/
   frontcache/conf/     the edge config, bind-mounted into the edge; the shop's changes are marked "Edge Supply"
   frontcache/fallbacks/  what the edge serves when the origin fails (conf/fallbacks.conf, chapter 9)
   traffic/             the traffic simulator: k6 actors for the guard chapters
-  origins/node/        the Node origin (Express 5) - the reference implementation
+  origins/<lang>/      an origin per language: node (the reference), python, go, rust, php, java
   tests/origin/        the origin contract, against :8000 - an origin is done when it passes
   tests/edge/          one file per tutorial chapter, against the edge
   tests/clean-start.hurl  run first: chaos off, circuit breakers closed
@@ -144,6 +170,10 @@ docker compose --profile tests run --rm tests --test edge/chapter-05.hurl   # on
   `{{edge}}`, as a client on the compose network, and `{{cdn}}`, from the CDN range the edge trusts, so the
   `X-Forwarded-For` it sends is believed (see [traffic/README.md](traffic/README.md#how-an-actor-gets-an-address-of-its-own)).
 
+CI runs the whole suite, then the simulator with `CHECK=1`, against every origin, and against the Java origin in
+filter mode (`compose.filter.yaml`). In filter mode chapter 9 is left out: Frontcache 2.14.0 in a filter relays the
+app's own 5xx to the visitor instead of serving the fallback, and the override file says so where it skips it.
+
 The edge files share one cache and one set of origin counters, so the suite runs one file at a time. The whole suite
 takes about a minute, most of it chapter 6 waiting for a 10-second TTL to run out and chapter 13 sending searches
 until it is refused. A rate limit's counter outlives a test file (the window is a minute), so a test that needs one
@@ -154,12 +184,14 @@ when one did not:
 
 ```bash
 DURATION=20s CHECK=1 docker compose --profile traffic run --rm traffic all
-``` `clean-start.hurl` runs first and
-undoes what a failed run may have left (chaos on, a circuit breaker open), and so does every chapter that uses them.
+```
+
+`clean-start.hurl` runs first and undoes what a failed run may have left (chaos on, a circuit breaker open), and so does every chapter that uses them.
 
 ## Without Docker
 
-The origin is a plain Node app:
+Each origin is an ordinary app in its language, listening on `:8000`, and its README says how to run it natively.
+The Node one, for example:
 
 ```bash
 cd origins/node
@@ -179,7 +211,7 @@ networks of `compose.yaml` give them, so natively run the other files: `origin/*
 
 ## Status
 
-Done: the spec, the shared templates and data, the edge config, the Node origin, the caching chapters 0-10, the
-traffic simulator and the guard chapters 11-18, all with their tests. Next come the other origin languages, the
-operating chapters (19-23), and a browser "lab" on `:8090` that runs the whole demo with buttons instead of a
-terminal.
+Done: the spec, the shared templates and data, the edge config, the origins in Node, Python, Go, Rust, PHP and Java
+(the Java one in both topologies), the caching chapters 0-10, the traffic simulator and the guard chapters 11-18,
+all with their tests, which CI runs against every origin. Next come the operating chapters (19-23) and a browser
+"lab" on `:8090` that runs the whole demo with buttons instead of a terminal.

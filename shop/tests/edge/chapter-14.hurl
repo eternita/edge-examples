@@ -15,7 +15,7 @@ X-Forwarded-For: 203.0.113.14
 name: admin
 password: hunter2
 [Options]
-retry: 15
+retry: 20
 retry-interval: 0
 HTTP 429
 [Asserts]

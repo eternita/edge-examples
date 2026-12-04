@@ -44,7 +44,7 @@ cd frontcache-spring && mvn spring-boot:run    # Spring Boot 3.x :8080 -> /examp
 ### The shop
 
 `shop/` is **Edge Supply**: one store defined in `shop/SPEC.md`, an origin per language under `shop/origins/<lang>/`
-(only `node` so far, the reference), the published edge and console images, a Hurl suite, a k6 traffic simulator in
+(`node` - the reference - `python`, `go`, `rust`, `php`, `java`; `SHOP_LANG` picks one), the published edge and console images, a Hurl suite, a k6 traffic simulator in
 `shop/traffic/`, and the tutorial in `shop/tutorial/` (chapters 0-18 so far, one `tests/edge/chapter-NN.hurl` each:
 0-10 caching, 11-18 the guard).
 
@@ -53,6 +53,7 @@ cd shop && docker compose up -d --wait                  # store :8080 (edge), :8
 docker compose --profile tests run --rm tests           # tests/origin (the contract) + tests/edge (one per chapter)
 docker compose --profile load run --rm load             # oha against the edge; LOAD_URL=http://origin:8000/p/5 for the origin
 docker compose --profile traffic run --rm traffic all   # k6 actors for the guard chapters; DURATION=20s CHECK=1 asserts them
+docker compose -f compose.yaml -f compose.filter.yaml up -d --wait   # the Java origin with Frontcache inside, no edge container
 ```
 
 - **Shared, never per language:** `templates/` (Mustache), `data/products.json`, `static/`, `frontcache/conf/`,
@@ -74,11 +75,23 @@ docker compose --profile traffic run --rm traffic all   # k6 actors for the guar
   The subnet, the edge's address and `trusted-proxies` change together. Simulated visitors use the RFC 5737
   documentation ranges, one fixed address per actor (`traffic/README.md`); `conf/admins.txt` is the private ranges.
 - **A rate limit outlives a test file** (fixed one-minute windows, per node, kept across `reload-guard-rules`). A test
-  that needs one sends until refused (`retry` on `HTTP 429`) from an address only it and the matching actor use, and
-  asserts "at most N reached the origin", so a second run straight after the first passes. Never spend the
-  `{{edge}}` client's own budget on a path an earlier chapter uses (`/login` POSTs: chapters 2, 4, 12).
+  that needs one sends until refused (`retry` on `HTTP 429`, at least 2×limit tries: a burst can straddle a window
+  boundary) from an address only it and the matching actor use, and asserts "at most N reached the origin", so a
+  second run straight after the first passes. Never spend the `{{edge}}` client's own budget on a path an earlier
+  chapter uses (`/login` POSTs: chapters 2, 4, 12).
 - **A browser in a test sends `Sec-Fetch-Mode` and `Accept-Language`**; a `Mozilla/` User-Agent without them is
   chapter 15's `impostor` (bot profile, rate-limited).
+- **Every origin renders the same bytes.** Templates, the §4 headers, status codes, `/origin/*` JSON, the combine
+  envelope and the counters match Node's exactly (Mustache escaping included: mustache.js also escapes `'`, `/`, the
+  backtick and `=`, so each origin sets that escaper). Elsewhere an origin is idiomatic for its language - redirect
+  bodies, number parsing and the like are not ported from Express. Diff a new or changed origin against `origins/node`
+  for a list of URLs with the stamp normalised; `tests/origin` alone does not catch an escaping or whitespace
+  difference.
+- **The Java origin runs both topologies.** `compose.filter.yaml` replaces the `edge` service with it under the
+  `filter` Spring profile (`FilterMode.java`): `:9080` through `FrontCacheFilter`, `:8000` without it, on the edge's
+  names and addresses, with `frontcache/conf` as its `FRONTCACHE_HOME/conf`. Chapter 9 is skipped there (a filter
+  relays the app's own 5xx; see the comment in the file). **At the 2.15.0 bump** drop that skip and the Rust origin's
+  `title_case_headers(true)`: 2.15.0 fixes both core bugs behind them.
 - CI: `.github/workflows/shop.yml` runs the stack, the suite and then `traffic all` with `CHECK=1`, per origin
   language.
 
@@ -107,7 +120,7 @@ scan Java 25 (class file v69) bytecode. An older Jetty crashes the embedded laun
 **The Frontcache version is hard-coded here, and moves at a Frontcache release.** Every README,
 `frontcache-jsp/build.gradle` (`frontcacheVersion`), `frontcache-spring/pom.xml` (`frontcache.version`), and in
 `front-door/` the `docker/.env.example`, `docker/docker-compose.yml` and `smoke-test.sh` image defaults, and in `shop/`
-the `.env.example` and `compose.yaml` `FC_VERSION` defaults. Grep for the
+the `.env.example` and `compose.yaml` `FC_VERSION` defaults and `origins/java/pom.xml` (`frontcache.version`). Grep for the
 old version and change every hit, together with the Frontcache repository's own docs. The examples deliberately
 **pin an exact version**, so keep `latest` out of them.
 

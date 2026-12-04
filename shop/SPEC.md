@@ -56,8 +56,9 @@ the name, the first two, upper case (`Ridge Screwdriver Set` → `RS`).
 
 Every response of a route below carries `x-frontcache-component-maxage` with the exact value given, **including
 `0`**. A route with tags carries `x-frontcache-component-tags`, and `/p/{id}` and `/fragments/stock` also carry
-`x-frontcache-component-refresh: soft`. HTML is `text/html; charset=utf-8`. An unknown category or product, and any
-unknown path, answers `404` with `pages/not-found` and maxage `0`.
+`x-frontcache-component-refresh: soft`. HTML is `text/html; charset=utf-8`. An unknown category or product, any
+unknown path, and a known path asked with a method it does not take (`POST /`, `GET /admin/price`), answers `404`
+with `pages/not-found` and maxage `0` - never a framework's own `405`.
 
 | method, route | template, view | maxage | tags |
 |---|---|---|---|
@@ -135,7 +136,7 @@ rule), so a visitor never sees it.
   appears only once it has been counted. `/health` and `/origin/*` are never counted, and a combined request counts
   once.
 - `queries` counts "database queries". **A route that reads the catalogue runs exactly one**, however many products
-  it reads, and each costs `ORIGIN_DELAY_MS`: `/`, `/c/{category}`, `/p/{id}`, `/search`, `/fragments/product-card` (one
+  it reads, and each costs `ORIGIN_DELAY_MS` (except `/search`'s, whose cost is its 800 ms sleep): `/`, `/c/{category}`, `/p/{id}`, `/search`, `/fragments/product-card` (one
   per request, combined or not), `/stock`, `/specs`, a non-empty `/cart`, `POST /checkout` and `POST /admin/price`.
   The header, greeting, cart badge, promo and beacon run none.
 - `combine.batches` and `combine.parts` count the combined requests and their members.
@@ -160,7 +161,7 @@ fragment and leave the rest of the page alone. `GET /origin/chaos` answers the c
 | `down` | closes the connection without answering |
 
 `/health` and `/origin/*` are never subject to chaos, so the container stays healthy and the switch can be turned
-back.
+back. Neither are `/static/*` and the not-found page.
 
 ## 7. Include combining
 
