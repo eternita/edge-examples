@@ -1,0 +1,1 @@
+<span class="greeting">{{#signedIn}}Hi, {{name}} · <a href="/account">Account</a> · <form class="inline" action="/logout" method="post"><button class="link">Sign out</button></form>{{/signedIn}}{{^signedIn}}<a href="/login">Sign in</a>{{/signedIn}} <small class="stamp">greeting · {{rendered}}</small></span>

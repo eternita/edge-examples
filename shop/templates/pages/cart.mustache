@@ -1,0 +1,11 @@
+{{> page-start}}
+<h1>Cart</h1>
+{{#empty}}<p class="muted">Your cart is empty.</p>{{/empty}}
+{{^empty}}<table class="cart">
+<tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+{{#items}}<tr><td><a href="/p/{{id}}">{{name}}</a></td><td>{{qty}}</td><td>${{price}}</td><td>${{lineTotal}}</td></tr>
+{{/items}}<tr class="sum"><td colspan="3">Total</td><td>${{total}}</td></tr>
+</table>
+<form action="/checkout" method="post"><button>Place order</button></form>{{/empty}}
+<small class="stamp">cart page · {{rendered}}</small>
+{{> page-end}}

@@ -1,0 +1,79 @@
+# Edge Supply - a demo store behind Frontcache.
+#
+#   docker compose up -d --wait          the store at http://localhost:8080
+#   docker compose --profile tests run --rm tests
+#
+#   browser ──▶ edge :8080 ──▶ origin :8000      (the edge is Frontcache, the origin is the shop)
+#                  ▲
+#   console :7080 ─┘                              (127.0.0.1 only: it has no login)
+#
+# The origin also publishes :8000 on the host, so the tutorial can compare the two and read
+# /origin/stats. SHOP_LANG picks the origin implementation; nothing else changes with it.
+name: edge-supply
+
+services:
+  origin:
+    build:
+      context: .
+      dockerfile: origins/${SHOP_LANG:-node}/Dockerfile
+    image: edge-supply-origin-${SHOP_LANG:-node}
+    environment:
+      ORIGIN_DELAY_MS: "${ORIGIN_DELAY_MS:-150}"
+      EDGE_URLS: "http://edge:9080"
+      FC_API_KEY: "${FC_API_KEY:-CHANGE_ME}"
+    ports:
+      - "8000:8000"
+
+  edge:
+    image: "pavlikovskiy/frontcache-server:${FC_VERSION:-2.14.0}"
+    ports:
+      - "8080:9080"
+    volumes:
+      # The edge config, annotated by chapter. A bind mount, so an edit here is what the edge runs
+      # after a reload (action=reload-*) or a restart, and the console's config screens write here.
+      - ./frontcache/conf:/opt/frontcache-server/FRONTCACHE_HOME/conf
+      - edge-cache:/opt/frontcache-server/FRONTCACHE_HOME/cache
+      - edge-logs:/opt/frontcache-server/FRONTCACHE_HOME/logs
+    healthcheck:
+      # the image's own check, on a shorter interval so `up --wait` returns sooner
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9080/frontcache-io?action=get-cache-state"]
+      interval: 5s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    depends_on:
+      origin:
+        condition: service_healthy
+
+  console:
+    image: "pavlikovskiy/frontcache-console:${FC_VERSION:-2.14.0}"
+    ports:
+      - "127.0.0.1:7080:7080"
+    environment:
+      FC_NODES: "http://edge:9080/"
+      FC_API_KEY: "${FC_API_KEY:-CHANGE_ME}"
+    depends_on:
+      edge:
+        condition: service_healthy
+
+  # The black-box suite (tests/README.md). Not started by `up`.
+  tests:
+    profiles: ["tests"]
+    image: ghcr.io/orange-opensource/hurl:8.1.0
+    volumes:
+      - ./tests:/tests:ro
+    working_dir: /tests
+    environment:
+      HURL_VARIABLE_origin: "http://origin:8000"
+      HURL_VARIABLE_edge: "http://edge:9080"
+      HURL_VARIABLE_api_key: "${FC_API_KEY:-CHANGE_ME}"
+    # One file at a time: the edge files share one cache and one origin's counters.
+    # Run a subset with: docker compose --profile tests run --rm tests --test edge/chapter-05.hurl
+    command: ["--test", "--jobs", "1", "--glob", "origin/*.hurl", "--glob", "edge/*.hurl"]
+    depends_on:
+      edge:
+        condition: service_healthy
+
+volumes:
+  edge-cache:
+  edge-logs:

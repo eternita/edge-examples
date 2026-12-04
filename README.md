@@ -7,6 +7,7 @@ source checkout. Copy a directory anywhere and it still runs.
 
 | directory | what | topology |
 |---|---|---|
+| [shop/](shop/) | **Edge Supply**, a demo store behind Frontcache, and a tutorial for its caching and guard: one `docker compose up`, a Node origin (more languages to come), a Hurl suite that checks every chapter | #2 standalone |
 | [frontcache-jsp/](frontcache-jsp/) | Frontcache as a servlet filter in a plain JSP web app, on an embedded Jetty 12 - `./gradlew appRun` | #1 filter |
 | [frontcache-spring/](frontcache-spring/) | the same, wired the Spring Boot 3.x way - `mvn spring-boot:run` | #1 filter |
 | [frontcache-php/](frontcache-php/) | a PHP app behind a standalone Frontcache: the pages only emit response headers and `<fc:include/>` markers | #2 standalone |
@@ -20,7 +21,8 @@ standalone edges → a Java origin that also runs the filter.
 
 ## Requirements
 
-The two filter-mode examples need **JDK 25**: Frontcache is Java 25 bytecode and Jakarta EE 10 (`jakarta.servlet`), so
+The shop needs only Docker (`cd shop && docker compose up -d --wait`, then http://localhost:8080). The two
+filter-mode examples need **JDK 25**: Frontcache is Java 25 bytecode and Jakarta EE 10 (`jakarta.servlet`), so
 it will not load on an older JVM or in a `javax.servlet` container. The PHP example needs PHP and a Frontcache server
 (an archive or the container image); the front door needs Docker, or an Ubuntu host for its VM variant.
 

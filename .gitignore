@@ -13,3 +13,7 @@
 
 # front-door/docker: the .env copied from .env.example and edited for a real origin
 /front-door/docker/.env
+
+# shop: the .env copied from .env.example, and each origin's local dependencies
+/shop/.env
+/shop/origins/*/node_modules/

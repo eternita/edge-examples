@@ -8,8 +8,9 @@ Runnable examples for Frontcache, a reverse-proxy / servlet-filter page-fragment
 Frontcache repository's `examples/` (`eternita/frontcache`, checked out beside this one as `../frontcache`), which
 keeps the product source, the docs and the log-analytics stack. Apache-2.0.
 
-Each top-level directory is a **standalone project**: `frontcache-jsp/` (Gradle, its own wrapper),
-`frontcache-spring/` (Maven), `frontcache-php/` (nothing to build), `front-door/` (nginx, Docker / VM scripts), plus
+Each top-level directory is a **standalone project**: `shop/` (Docker Compose: the Edge Supply demo store),
+`frontcache-jsp/` (Gradle, its own wrapper), `frontcache-spring/` (Maven), `frontcache-php/` (nothing to build),
+`front-door/` (nginx, Docker / VM scripts), plus
 `images/` (screenshots `frontcache-jsp/README.md` shows by relative path). There is no build at the root.
 
 ## Examples consume the published artifacts, never the source
@@ -40,6 +41,27 @@ cd frontcache-spring && mvn spring-boot:run    # Spring Boot 3.x :8080 -> /examp
 `frontcache-php` has nothing to build: copy the directory into a `DocumentRoot` and run a downloaded
 `frontcache-server` in front of it (use case #2 - see its README).
 
+### The shop
+
+`shop/` is **Edge Supply**: one store defined in `shop/SPEC.md`, an origin per language under `shop/origins/<lang>/`
+(only `node` so far, the reference), the published edge and console images, and a Hurl suite.
+
+```bash
+cd shop && docker compose up -d --wait                  # store :8080 (edge), :8000 (origin), console 127.0.0.1:7080
+docker compose --profile tests run --rm tests           # tests/origin (the contract) + tests/edge (one per chapter)
+```
+
+- **Shared, never per language:** `templates/` (Mustache), `data/products.json`, `static/`, `frontcache/conf/`,
+  `tests/`. An origin owns only routing, headers, sessions, the combine handler and `/origin/*`. A behaviour change
+  goes into `SPEC.md` and `tests/origin/` first, then into every origin.
+- **`tests/origin/` is the definition of done** for an origin. Where `SPEC.md` and the suite disagree, fix the spec.
+- **`frontcache/conf/` is the release's shipped config** with the shop's changes marked `Edge Supply`. When the
+  pinned release moves, re-copy the new defaults (`docker cp` from `/opt/frontcache-defaults/conf` in the server
+  image) and re-apply the marked changes, so the files stay a fresh install's plus the shop's.
+- **`/origin/stats` is the tutorial's number.** Keep its keys stable (`"<METHOD> <route>"`): chapter tests and the
+  tutorial quote them.
+- CI: `.github/workflows/shop.yml` runs the stack and the suite per origin language.
+
 The front-door example has an executable check of its own (it needs Docker, so nothing runs it in CI):
 
 ```bash
@@ -64,21 +86,23 @@ scan Java 25 (class file v69) bytecode. An older Jetty crashes the embedded laun
 
 **The Frontcache version is hard-coded here, and moves at a Frontcache release.** Every README,
 `frontcache-jsp/build.gradle` (`frontcacheVersion`), `frontcache-spring/pom.xml` (`frontcache.version`), and in
-`front-door/` the `docker/.env.example`, `docker/docker-compose.yml` and `smoke-test.sh` image defaults. Grep for the
+`front-door/` the `docker/.env.example`, `docker/docker-compose.yml` and `smoke-test.sh` image defaults, and in `shop/`
+the `.env.example` and `compose.yaml` `FC_VERSION` defaults. Grep for the
 old version and change every hit, together with the Frontcache repository's own docs. The examples deliberately
 **pin an exact version**, so keep `latest` out of them.
 
 **Topologies and ports are Frontcache's numbering**: **#1** filter inside a Java app, **#2** standalone proxy in
 front of an app in any language, **#3** GSLB → N standalone edges → Java origin that also runs the filter. Standalone
-server 9080, console 7080, the filter examples 8080/8443. `front-cache.http-port` / `https-port` are the
+server 9080, console 7080, the filter examples 8080/8443, the shop's edge 8080 (→ 9080) and origin 8000. `front-cache.http-port` / `https-port` are the
 **client-facing** ports (80/443 behind a TLS terminator), not the port Frontcache listens on, because they drive
 redirect rewriting. The server image publishes **9080** and terminates no TLS - that is why `front-door/` exists.
 
 **The `x-frontcache-component-*` header contract** is owned by Frontcache's `docs/concept.md`;
-`frontcache-php/README.md` echoes it. When it changes there, it changes here.
+`frontcache-php/README.md` and `shop/SPEC.md` echo it, and `shop/SPEC.md` §7 follows its `include-combining.md`. When
+it changes there, it changes here.
 
 **Nothing here needs credentials.** API keys and TLS material are placeholders (`CHANGE_ME`, `YOUR_API_KEY`,
 self-signed certs from `front-door/tls/make-self-signed.sh`).
 
 **Build output stays out of git** - see `.gitignore` (`build/`, `target/`, `.gradle/`, each example's
-`FRONTCACHE_HOME/{cache,logs}/`, and `front-door/docker/.env`).
+`FRONTCACHE_HOME/{cache,logs}/`, `front-door/docker/.env`, `shop/.env` and the shop origins' `node_modules/`).
