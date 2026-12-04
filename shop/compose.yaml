@@ -2,11 +2,12 @@
 #
 #   docker compose up -d --wait          the store at http://localhost:8080
 #   docker compose --profile tests run --rm tests
-#   docker compose --profile load run --rm load     (tutorial chapter 10)
+#   docker compose --profile load run --rm load              (tutorial chapter 10)
+#   docker compose --profile traffic run --rm traffic all    (the guard chapters, 11-18)
 #
 #   browser ──▶ edge :8080 ──▶ origin :8000      (the edge is Frontcache, the origin is the shop)
-#                  ▲
-#   console :7080 ─┘                              (127.0.0.1 only: it has no login)
+#                  ▲     ▲
+#   console :7080 ─┘     └── traffic             (the simulator, as a CDN: network cdn below)
 #
 # The origin also publishes :8000 on the host, so the tutorial can compare the two and read
 # /origin/stats. SHOP_LANG picks the origin implementation; nothing else changes with it.
@@ -30,6 +31,14 @@ services:
     image: "pavlikovskiy/frontcache-server:${FC_VERSION:-2.14.0}"
     ports:
       - "8080:9080"
+    networks:
+      default:
+        # a name that resolves on this network only: a client here is no proxy the edge trusts
+        aliases: [edge-direct]
+      cdn:
+        # a fixed address, which the scanner of chapter 11 asks for instead of a name
+        ipv4_address: 10.250.80.2
+        aliases: [edge-cdn]
     volumes:
       # The edge config, annotated by chapter. A bind mount, so an edit here is what the edge runs
       # after a reload (action=reload-*) or a restart, and the console's config screens write here.
@@ -67,9 +76,15 @@ services:
     volumes:
       - ./tests:/tests:ro
     working_dir: /tests
+    # On both networks, so a guard chapter can reach the edge either way: {{edge}} as a client on
+    # the compose network (no proxy the edge trusts, so X-Forwarded-For is ignored), {{cdn}} from
+    # the CDN's range (the edge believes the X-Forwarded-For it sends), {{edge_ip}} by address.
+    networks: [default, cdn]
     environment:
       HURL_VARIABLE_origin: "http://origin:8000"
-      HURL_VARIABLE_edge: "http://edge:9080"
+      HURL_VARIABLE_edge: "http://edge-direct:9080"
+      HURL_VARIABLE_cdn: "http://edge-cdn:9080"
+      HURL_VARIABLE_edge_ip: "http://10.250.80.2:9080"
       HURL_VARIABLE_console: "http://console:7080"
       HURL_VARIABLE_api_key: "${FC_API_KEY:-CHANGE_ME}"
     # One file at a time: the edge files share one cache and one origin's counters.
@@ -96,6 +111,44 @@ services:
     depends_on:
       edge:
         condition: service_healthy
+
+  # The traffic simulator (traffic/README.md): k6 playing named actors - shoppers, googlebot, a
+  # scraper, a search flood, a credential stuffer, a scanner, an impostor - for the guard chapters.
+  # Not started by `up`. Name the actors to run, or `all`:
+  #   docker compose --profile traffic run --rm traffic shoppers search-flood
+  #   DURATION=5m docker compose --profile traffic run --rm traffic all
+  # It reaches the edge through the cdn network and writes each actor's own address in
+  # X-Forwarded-For, which the edge believes from there (front-cache.client-ip.trusted-proxies).
+  # VIA=direct sends the same traffic over the compose network instead, where the edge believes
+  # no header: what an unset trusted-proxies does to every proxy (chapter 13).
+  traffic:
+    profiles: ["traffic"]
+    image: grafana/k6:2.4.0
+    entrypoint: ["/bin/sh", "/traffic/run.sh"]
+    command: ["all"]
+    volumes:
+      - ./traffic:/traffic:ro
+    networks: [default, cdn]
+    environment:
+      VIA: "${VIA:-cdn}"
+      DURATION: "${DURATION:-1m}"
+      SHOPPERS: "${SHOPPERS:-10}"
+      CHECK: "${CHECK:-}"
+      K6_NO_USAGE_REPORT: "true"
+    depends_on:
+      edge:
+        condition: service_healthy
+
+networks:
+  # A CDN in front of the store. Containers that join it get an address in 10.250.80.128/25, its
+  # "egress range", which front-cache.client-ip.trusted-proxies names; the edge itself sits at
+  # 10.250.80.2, outside it. The subnet is fixed because the edge's config names it - change both
+  # together if it clashes with a network of yours.
+  cdn:
+    ipam:
+      config:
+        - subnet: 10.250.80.0/24
+          ip_range: 10.250.80.128/25
 
 volumes:
   edge-cache:

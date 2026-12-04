@@ -3,7 +3,8 @@
 A small demo store with [Frontcache](https://github.com/eternita/frontcache) in front of it, and a tutorial for its
 caching and its guard built on the store. Each page is cut into fragments with their own TTLs and tags. Bots get the
 SEO version, signed-in customers stop seeing the sign-up offer, and a price change refreshes exactly the fragments
-that show it.
+that show it. A traffic simulator plays scrapers, a search flood, a credential stuffer and a scanner against it, and
+the edge's guard turns each one away before it reaches the origin.
 
 The store is defined once, in [SPEC.md](SPEC.md), and the origin is meant to exist in several languages. **Node** is
 the first and the reference. Python, Go, Rust, Java and PHP follow. Changing the language changes nothing else: the
@@ -33,8 +34,9 @@ the stock line changes every 10 seconds.
 
 ## The tutorial
 
-[tutorial/](tutorial/README.md) is eleven short chapters on this store. Each one is a scenario to try, a number to
-watch and an explanation, and each has a test in [tests/edge/](tests/edge/) that checks the chapter is still true.
+[tutorial/](tutorial/README.md) is nineteen short chapters on this store, eleven on caching and eight on the guard.
+Each one is a scenario to try, a number to watch and an explanation, and each has a test in
+[tests/edge/](tests/edge/) that checks the chapter is still true.
 
 | # | chapter | the number |
 |---|---|---|
@@ -49,6 +51,14 @@ watch and an explanation, and each has a test in [tests/edge/](tests/edge/) that
 | 8 | [Async includes](tutorial/08-async.md) | every view counted at the origin, cached or not; no page waits for it |
 | 9 | [When the origin fails](tutorial/09-failures.md) | cached pages keep working; the breaker stops the edge asking |
 | 10 | [What it buys](tutorial/10-what-it-buys.md) | throughput and p99 at the origin and at the edge, side by side |
+| 11 | [Exemptions first, dry-run always](tutorial/11-exemptions-dry-run.md) | a scanner by address: the rule's Hits, 0 origin renders |
+| 12 | [Logged-out visitors never reach /account](tutorial/12-account-gate.md) | origin renders of `/account` without a session: 0 |
+| 13 | [One loud client](tutorial/13-one-loud-client.md) | 10 searches a minute reach the origin; shoppers refused: 19 when the edge trusts no proxy, 0 when it does |
+| 14 | [Credential stuffing](tutorial/14-credential-stuffing.md) | 10 sign-ins a minute per address; the form and other customers untouched |
+| 15 | [Things that claim to be a browser](tutorial/15-impostors.md) | the `impostor` type's Hits; 20 pages a minute each |
+| 16 | [A honeypot](tutorial/16-honeypot.md) | `honeypot#<address>` names the scraper, not the proxy; the origin is never asked |
+| 17 | [Admin by address](tutorial/17-admin-by-address.md) | `/admin/` from the internet: 403, 0 at the origin |
+| 18 | [Hand off to a challenge](tutorial/18-challenge.md) | no provider on this node, so the `else` answers, and says why |
 
 The fastest look is the trace headers the edge adds to every response (`front-cache.log-to-headers=true`), one line
 per fragment, saying whether it came `from-cache` or from the origin (`dynamic`), and the origin's counters, which
@@ -59,12 +69,19 @@ curl -s -D- -o /dev/null http://localhost:8080/ | grep trace-request
 curl -s http://localhost:8000/origin/stats
 ```
 
+The guard chapters add the **traffic simulator** ([traffic/](traffic/README.md)): k6 playing named clients, each from
+an address of its own, which prints what each one got back:
+
+```bash
+docker compose --profile traffic run --rm traffic all
+```
+
 ## Layout
 
 ```
 shop/
   SPEC.md              what an origin implements: routes, headers, sessions, counters, combining
-  compose.yaml         origin + edge + console; `tests` and `load` profiles
+  compose.yaml         origin + edge + console; `tests`, `load` and `traffic` profiles; the `cdn` network
   .env.example         SHOP_LANG, FC_VERSION, ORIGIN_DELAY_MS, COMBINE, FC_API_KEY
   tutorial/            the chapters
   templates/           Mustache pages, fragments and partials, shared by every origin
@@ -72,6 +89,7 @@ shop/
   static/              CSS, a favicon, the render-stamp switch
   frontcache/conf/     the edge config, bind-mounted into the edge; the shop's changes are marked "Edge Supply"
   frontcache/fallbacks/  what the edge serves when the origin fails (conf/fallbacks.conf, chapter 9)
+  traffic/             the traffic simulator: k6 actors for the guard chapters
   origins/node/        the Node origin (Express 5) - the reference implementation
   tests/origin/        the origin contract, against :8000 - an origin is done when it passes
   tests/edge/          one file per tutorial chapter, against the edge
@@ -94,6 +112,14 @@ Copy `.env.example` to `.env` to change anything. All five values are also `comp
 - `FC_API_KEY` must equal `front-cache.api-key` in `frontcache/conf/frontcache.properties`. It is `CHANGE_ME`, a
   placeholder: this stack is meant for a laptop, not for the internet.
 
+The simulator has settings of its own (`DURATION`, `SHOPPERS`, `VIA`, `CHECK`), given per run: see
+[traffic/README.md](traffic/README.md#settings).
+
+The `cdn` network has a fixed subnet, `10.250.80.0/24`, because the edge's config names its range
+(`front-cache.client-ip.trusted-proxies`). If `up` fails with *Pool overlaps with other one on this address space*, a
+network of yours already uses it: change the subnet in `compose.yaml`, the edge's address there and in the `tests`
+service, and `trusted-proxies`, together.
+
 The edge config is a bind mount. After editing a rule, reload it without a restart, for example:
 
 ```bash
@@ -113,11 +139,22 @@ docker compose --profile tests run --rm tests --test edge/chapter-05.hurl   # on
 
 - `tests/origin/` is the contract of [SPEC.md](SPEC.md), sent straight to the origin: every route's headers,
   the combine envelope (order, echo, one query), sessions, the counters and the chaos switch.
-- `tests/edge/` holds one file per chapter, sent through the edge. Each one flushes the edge's cache, does what the
-  chapter says and asserts the chapter's number.
+- `tests/edge/` holds one file per chapter, sent through the edge. Each one flushes the edge's cache when it needs
+  to, does what the chapter says and asserts the chapter's number. A guard chapter reaches the edge two ways:
+  `{{edge}}`, as a client on the compose network, and `{{cdn}}`, from the CDN range the edge trusts, so the
+  `X-Forwarded-For` it sends is believed (see [traffic/README.md](traffic/README.md#how-an-actor-gets-an-address-of-its-own)).
 
 The edge files share one cache and one set of origin counters, so the suite runs one file at a time. The whole suite
-takes about 30 seconds, most of it chapter 6 waiting for a 10-second TTL to run out. `clean-start.hurl` runs first and
+takes about a minute, most of it chapter 6 waiting for a 10-second TTL to run out and chapter 13 sending searches
+until it is refused. A rate limit's counter outlives a test file (the window is a minute), so a test that needs one
+sends until it is refused, and a second run straight after the first still passes.
+
+The simulator checks itself too. `CHECK=1` asserts that each actor got what its chapter says, and exits non-zero
+when one did not:
+
+```bash
+DURATION=20s CHECK=1 docker compose --profile traffic run --rm traffic all
+``` `clean-start.hurl` runs first and
 undoes what a failed run may have left (chaos on, a circuit breaker open), and so does every chapter that uses them.
 
 ## Without Docker
@@ -136,9 +173,13 @@ For the edge, download a `frontcache-server` archive
 suite natively, call Hurl with
 `--variable origin=http://localhost:8000 --variable edge=http://localhost:9080 --variable console=http://localhost:7080
 --variable api_key=CHANGE_ME`, and the fallback pages need `frontcache/fallbacks/*` copied to `FRONTCACHE_HOME/fallbacks/`.
+The guard chapters (11-18) and the simulator need a client the edge trusts and one it does not, which is what the two
+networks of `compose.yaml` give them, so natively run the other files: `origin/*.hurl` and `edge/chapter-0*.hurl`,
+`edge/chapter-10.hurl`.
 
 ## Status
 
-Done: the spec, the shared templates and data, the edge config, the Node origin, and the caching chapters 0-10 with
-their tests. Next come the traffic simulator and the guard chapters (11-18), the other origin languages, and a
-browser "lab" on `:8090` that runs the whole demo with buttons instead of a terminal.
+Done: the spec, the shared templates and data, the edge config, the Node origin, the caching chapters 0-10, the
+traffic simulator and the guard chapters 11-18, all with their tests. Next come the other origin languages, the
+operating chapters (19-23), and a browser "lab" on `:8090` that runs the whole demo with buttons instead of a
+terminal.

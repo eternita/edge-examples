@@ -11,8 +11,12 @@ HTTP 200
 POST {{origin}}/origin/stats/reset
 HTTP 200
 
+# -- a browser: its User-Agent, and what a browser sends with it (without those, chapter 15 calls it
+# an impostor)
 GET {{edge}}/p/5
 User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 Safari/605.1.15
+Accept-Language: en-US,en;q=0.9
+Sec-Fetch-Mode: navigate
 HTTP 200
 [Asserts]
 header "x-frontcache-trace-request.0" contains "toplevel dynamic"

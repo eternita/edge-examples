@@ -1,4 +1,5 @@
-# Edge Supply: bring the stack up with each origin language and run the Hurl suite against it.
+# Edge Supply: bring the stack up with each origin language, run the Hurl suite against it, then the traffic
+# simulator with its expectations (traffic/README.md).
 name: shop
 
 on:
@@ -27,6 +28,8 @@ jobs:
         run: docker compose up -d --build --wait
       - name: Run the suite
         run: docker compose --profile tests run --rm tests
+      - name: Run the traffic simulator, checking each actor against its chapter
+        run: docker compose --profile traffic run --rm -e DURATION=20s -e CHECK=1 traffic all
       - name: Logs
         if: failure()
         run: docker compose logs --no-color

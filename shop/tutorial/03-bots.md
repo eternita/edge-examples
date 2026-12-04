@@ -10,15 +10,20 @@ for rendering it.
 curl -s -H 'Authorization: Bearer CHANGE_ME' 'http://localhost:8080/frontcache-io?action=invalidate&filter=*'
 curl -s -X POST http://localhost:8000/origin/stats/reset
 
-BROWSER='Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 Safari/605.1.15'
+BROWSER=(-A 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 Safari/605.1.15'
+         -H 'Accept-Language: en-US,en;q=0.9' -H 'Sec-Fetch-Mode: navigate')
 GOOGLEBOT='Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
 
-curl -s -A "$BROWSER"   http://localhost:8080/p/5 | grep -c 'class="specs"'     # 0
+curl -s "${BROWSER[@]}" http://localhost:8080/p/5 | grep -c 'class="specs"'     # 0
 curl -s -A "$GOOGLEBOT" http://localhost:8080/p/5 | grep -c 'class="specs"'     # 1
 curl -s -A "$GOOGLEBOT" -D- -o /dev/null http://localhost:8080/p/5 | grep 'trace-request.0:'
 ```
 
 The bot's trace line says `toplevel from-cache ... bot`. It was served from the entry the browser created.
+
+The browser is more than its User-Agent: a browser also sends `Accept-Language` and `Sec-Fetch-Mode`, and curl
+sends them here too. Without them, the edge would take curl for a script pretending to be a browser, which is
+[chapter 15](15-impostors.md).
 
 ## Watch this number
 

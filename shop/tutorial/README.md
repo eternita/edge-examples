@@ -8,7 +8,7 @@ Short chapters, one idea each, on the store in this directory. Every chapter has
 - **Why** - what the edge did, and the header or config line that made it do so.
 
 Each chapter has a test, `tests/edge/chapter-NN.hurl`, that does what the chapter says and asserts its number. CI
-runs them all, so a chapter that stops being true fails the build.
+runs them all, and the traffic simulator with its expectations, so a chapter that stops being true fails the build.
 
 ## Caching
 
@@ -26,8 +26,31 @@ runs them all, so a chapter that stops being true fails the build.
 | 9 | [When the origin fails](09-failures.md) | cached pages keep working; the breaker stops the edge asking after ~50 failures |
 | 10 | [What it buys](10-what-it-buys.md) | throughput and p99 at the origin and at the edge, side by side |
 
-The guard chapters (11-18: rejecting, redirecting and rate-limiting traffic, with a traffic simulator) and the
-operating chapters (19-23: the console, metrics, a TLS front door, two edges, a flash sale) come next.
+## Guard
+
+The guard is a list of rules the edge checks before the cache and the origin
+([`guard-rules.conf`](../frontcache/conf/guard-rules.conf)): reject, redirect or let through, by what a request is or
+how often its address sends one. These chapters run the **traffic simulator**, k6 playing named clients (shoppers, a
+crawler, a scraper, a search flood, a credential stuffer, a scanner, an impostor), each from an address of its own:
+
+```bash
+docker compose --profile traffic run --rm traffic shoppers search-flood     # or: all
+```
+
+It prints what each actor got back. [`traffic/README.md`](../traffic/README.md) has the actors and the settings.
+
+| # | chapter | the number |
+|---|---|---|
+| 11 | [Exemptions first, dry-run always](11-exemptions-dry-run.md) | a scanner by address: the rule's Hits, 0 origin renders |
+| 12 | [Logged-out visitors never reach /account](12-account-gate.md) | origin renders of `/account` without a session: 0 |
+| 13 | [One loud client](13-one-loud-client.md) | 10 searches a minute reach the origin; shoppers refused: 19 when the edge trusts no proxy, 0 when it does |
+| 14 | [Credential stuffing](14-credential-stuffing.md) | 10 sign-ins a minute per address; the form and other customers untouched |
+| 15 | [Things that claim to be a browser](15-impostors.md) | the `impostor` type's Hits; 20 pages a minute each |
+| 16 | [A honeypot](16-honeypot.md) | `honeypot#<address>` names the scraper, not the proxy; the origin is never asked |
+| 17 | [Admin by address](17-admin-by-address.md) | `/admin/` from the internet: 403, 0 at the origin |
+| 18 | [Hand off to a challenge](18-challenge.md) | no provider on this node, so the `else` answers, and says why |
+
+The operating chapters (19-23: the console, metrics, a TLS front door, two edges, a flash sale) come next.
 
 ## Before you start
 
@@ -57,5 +80,12 @@ are the fragment's position: `0` is the page, `1.3` its fourth include.
 
 **Render stamps** are the other way to see it. Tick *show render stamps* in the footer: every fragment then says when,
 and by which origin language, it was rendered. A stamp that stays put across reloads is a cached fragment.
+
+The guard chapters read the edge's logs too. They are in the container:
+
+```bash
+# one line per request a guard rule answered; its reason column names the rule, and the address it counted
+docker compose exec edge tail /opt/frontcache-server/FRONTCACHE_HOME/logs/frontcache-failed-requests.log
+```
 
 To run one chapter's test: `docker compose --profile tests run --rm tests --test edge/chapter-06.hurl`.

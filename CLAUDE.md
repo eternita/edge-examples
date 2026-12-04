@@ -44,13 +44,15 @@ cd frontcache-spring && mvn spring-boot:run    # Spring Boot 3.x :8080 -> /examp
 ### The shop
 
 `shop/` is **Edge Supply**: one store defined in `shop/SPEC.md`, an origin per language under `shop/origins/<lang>/`
-(only `node` so far, the reference), the published edge and console images, a Hurl suite, and the tutorial in
-`shop/tutorial/` (chapters 0-10 so far, one `tests/edge/chapter-NN.hurl` each).
+(only `node` so far, the reference), the published edge and console images, a Hurl suite, a k6 traffic simulator in
+`shop/traffic/`, and the tutorial in `shop/tutorial/` (chapters 0-18 so far, one `tests/edge/chapter-NN.hurl` each:
+0-10 caching, 11-18 the guard).
 
 ```bash
 cd shop && docker compose up -d --wait                  # store :8080 (edge), :8000 (origin), console 127.0.0.1:7080
 docker compose --profile tests run --rm tests           # tests/origin (the contract) + tests/edge (one per chapter)
 docker compose --profile load run --rm load             # oha against the edge; LOAD_URL=http://origin:8000/p/5 for the origin
+docker compose --profile traffic run --rm traffic all   # k6 actors for the guard chapters; DURATION=20s CHECK=1 asserts them
 ```
 
 - **Shared, never per language:** `templates/` (Mustache), `data/products.json`, `static/`, `frontcache/conf/`,
@@ -65,7 +67,20 @@ docker compose --profile load run --rm load             # oha against the edge; 
 - **A chapter and its test change together.** `tutorial/NN-*.md` says what `tests/edge/chapter-NN.hurl` asserts; a
   number that moves in one moves in the other. A chapter that turns chaos on or opens a breaker resets them first
   (`tests/clean-start.hurl` does it for the whole suite), so one failed run does not fail the next.
-- CI: `.github/workflows/shop.yml` runs the stack and the suite per origin language.
+- **The guard chapters' addresses.** The edge trusts `X-Forwarded-For` only from the `cdn` network's range
+  (`10.250.80.128/25`, `front-cache.client-ip.trusted-proxies`). The simulator and `{{cdn}}` in the tests arrive from
+  there with a visitor's address in it; `{{edge}}` arrives over the compose network, which is trusted by nothing (the
+  "break it first" of chapter 13, and `VIA=direct` in the simulator). `{{edge_ip}}` is the edge's fixed `10.250.80.2`.
+  The subnet, the edge's address and `trusted-proxies` change together. Simulated visitors use the RFC 5737
+  documentation ranges, one fixed address per actor (`traffic/README.md`); `conf/admins.txt` is the private ranges.
+- **A rate limit outlives a test file** (fixed one-minute windows, per node, kept across `reload-guard-rules`). A test
+  that needs one sends until refused (`retry` on `HTTP 429`) from an address only it and the matching actor use, and
+  asserts "at most N reached the origin", so a second run straight after the first passes. Never spend the
+  `{{edge}}` client's own budget on a path an earlier chapter uses (`/login` POSTs: chapters 2, 4, 12).
+- **A browser in a test sends `Sec-Fetch-Mode` and `Accept-Language`**; a `Mozilla/` User-Agent without them is
+  chapter 15's `impostor` (bot profile, rate-limited).
+- CI: `.github/workflows/shop.yml` runs the stack, the suite and then `traffic all` with `CHECK=1`, per origin
+  language.
 
 The front-door example has an executable check of its own (it needs Docker, so nothing runs it in CI):
 
