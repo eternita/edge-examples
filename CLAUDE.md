@@ -8,38 +8,32 @@ Runnable examples for Frontcache, a reverse-proxy / servlet-filter page-fragment
 Frontcache repository's `examples/` (`eternita/frontcache`, checked out beside this one as `../frontcache`), which
 keeps the product source, the docs and the log-analytics stack. Apache-2.0.
 
-Each top-level directory is a **standalone project**: `shop/` (Docker Compose: the Edge Supply demo store),
-`frontcache-jsp/` (Gradle, its own wrapper), `frontcache-spring/` (Maven), `frontcache-php/` (nothing to build),
-`front-door/` (nginx, Docker / VM scripts), plus
-`images/` (screenshots `frontcache-jsp/README.md` shows by relative path). There is no build at the root.
+Each top-level directory is a **standalone project**: `shop/` (Docker Compose: the Edge Supply demo store) and
+`front-door/` (nginx, Docker / VM scripts). There is no build at the root.
+
+`frontcache-jsp/`, `frontcache-spring/` and `frontcache-php/` are **retired**: the shop's Java origin (both modes)
+and PHP origin replace them. Each holds only a README that maps what it showed to where that is now, kept for one
+release so old links land somewhere. **At the 2.15.0 bump delete the three directories**, and the sentence about them
+in the root `README.md`. Do not add anything else to them.
 
 ## Examples consume the published artifacts, never the source
 
 They resolve `org.frontcache:*` from `https://repo.eternita.co/maven2` and run the published
-`pavlikovskiy/frontcache-server` image, exactly as an application would - so each stays copyable on its own.
-`frontcache-jsp` once declared `includeBuild('../..')` to compile against the source; its `settings.gradle` says why
-that was removed. **Never reintroduce a composite build, or a relative path out of a project directory.** To try an
-example against an unreleased core, `./gradlew publishToMavenLocal` in `../frontcache` and point the example at
-`mavenLocal()` locally - and do not commit that.
+`pavlikovskiy/frontcache-server` image, exactly as an application would - so each stays copyable on its own. (The
+retired `frontcache-jsp` once declared `includeBuild('../..')` to compile against the source, and had to drop it.)
+**Never reintroduce a composite build, or a relative path out of a project directory.** To try the Java origin against
+an unreleased core, `./gradlew publishToMavenLocal` in `../frontcache` and build it without Docker with
+`mvn package -Dfrontcache.version=<that version>` (Maven reads `~/.m2` first) - and commit no such version; for the
+edge, set `FC_VERSION` to an RC image.
 
 Links into the Frontcache docs are absolute `https://github.com/eternita/frontcache/blob/main/docs/...` URLs; a
 relative path out of this repository resolves to nothing on GitHub. The `docs/...` mentions in the
-`FRONTCACHE_HOME/conf/*` comments are copies of the files Frontcache ships and name its docs the way those do.
+`shop/frontcache/conf/*` comments are copies of the files Frontcache ships and name its docs the way those do.
 
 ## Running them
 
-The two filter-mode examples need **JDK 25** - Frontcache is Java 25 bytecode and Jakarta EE 10 (`jakarta.servlet`),
-so it will not load on an older JVM or in a `javax.servlet` container.
-
-```bash
-cd frontcache-jsp && ./gradlew appRun          # embedded Jetty 12 :8080 -> /example/index.jsp
-```
-```bash
-cd frontcache-spring && mvn spring-boot:run    # Spring Boot 3.x :8080 -> /example
-```
-
-`frontcache-php` has nothing to build: copy the directory into a `DocumentRoot` and run a downloaded
-`frontcache-server` in front of it (use case #2 - see its README).
+Everything runs in Docker. Outside it, the Java origin needs **JDK 25** - Frontcache is Java 25 bytecode and Jakarta
+EE 10 (`jakarta.servlet`), so it will not load on an older JVM or in a `javax.servlet` container.
 
 ### The shop
 
@@ -112,13 +106,9 @@ Render the nginx config without installing anything:
 FRONTCACHE_HOST=fc-server ORIGIN_HOST=origin.example.com front-door/render-nginx-site.sh | less
 ```
 
-Jetty in the JSP example is pinned to **12.0.38** deliberately: 12.0.30+ bundles ASM ≥ 9.9, which is required to
-scan Java 25 (class file v69) bytecode. An older Jetty crashes the embedded launcher during annotation scanning.
-
 ## Conventions that are easy to break
 
-**The Frontcache version is hard-coded here, and moves at a Frontcache release.** Every README,
-`frontcache-jsp/build.gradle` (`frontcacheVersion`), `frontcache-spring/pom.xml` (`frontcache.version`), and in
+**The Frontcache version is hard-coded here, and moves at a Frontcache release.** Every README, and in
 `front-door/` the `docker/.env.example`, `docker/docker-compose.yml` and `smoke-test.sh` image defaults, and in `shop/`
 the `.env.example` and `compose.yaml` `FC_VERSION` defaults and `origins/java/pom.xml` (`frontcache.version`). Grep for the
 old version and change every hit, together with the Frontcache repository's own docs. The examples deliberately
@@ -126,16 +116,17 @@ old version and change every hit, together with the Frontcache repository's own 
 
 **Topologies and ports are Frontcache's numbering**: **#1** filter inside a Java app, **#2** standalone proxy in
 front of an app in any language, **#3** GSLB → N standalone edges → Java origin that also runs the filter. Standalone
-server 9080, console 7080, the filter examples 8080/8443, the shop's edge 8080 (→ 9080) and origin 8000. `front-cache.http-port` / `https-port` are the
+server 9080, console 7080, the shop's edge 8080 (→ 9080) and origin 8000 - and in filter mode the Java origin takes the
+edge's 8080 (→ 9080, through the filter) beside its own 8000. `front-cache.http-port` / `https-port` are the
 **client-facing** ports (80/443 behind a TLS terminator), not the port Frontcache listens on, because they drive
 redirect rewriting. The server image publishes **9080** and terminates no TLS - that is why `front-door/` exists.
 
 **The `x-frontcache-component-*` header contract** is owned by Frontcache's `docs/concept.md`;
-`frontcache-php/README.md` and `shop/SPEC.md` echo it, and `shop/SPEC.md` §7 follows its `include-combining.md`. When
+`shop/SPEC.md` echoes it, and `shop/SPEC.md` §7 follows its `include-combining.md`. When
 it changes there, it changes here.
 
 **Nothing here needs credentials.** API keys and TLS material are placeholders (`CHANGE_ME`, `YOUR_API_KEY`,
 self-signed certs from `front-door/tls/make-self-signed.sh`).
 
-**Build output stays out of git** - see `.gitignore` (`build/`, `target/`, `.gradle/`, each example's
-`FRONTCACHE_HOME/{cache,logs}/`, `front-door/docker/.env`, `shop/.env` and the shop origins' `node_modules/`).
+**Build output stays out of git** - see `.gitignore` (`front-door/docker/.env`, `shop/.env`, and the shop origins'
+`node_modules/`, `.venv/`, `target/` and `vendor/`).

@@ -1,49 +1,24 @@
-### 'frontcache-jsp' - Frontcache as Servlet Filter ###
+# frontcache-jsp has moved
 
-Example project path: ./frontcache-jsp
+This example (Frontcache as a servlet filter in a plain JSP web app, topology #1) is retired. Its successor is the
+[Edge Supply](../shop/) store's **Java origin**, which runs with the filter inside it:
 
-**Steps to run**
+```bash
+cd shop
+docker compose -f compose.yaml -f compose.filter.yaml up -d --wait     # http://localhost:8080
+```
 
-        git clone https://github.com/eternita/edge-examples.git
-        cd edge-examples/frontcache-jsp/
-        ./gradlew clean appRun
+That needs only Docker. It is a whole store instead of one page, and the tutorial's caching and guard chapters run
+against it unchanged. See [shop/origins/java/README.md](../shop/origins/java/README.md#with-the-filter-inside-topology-1)
+for the filter wiring and how to run it without Docker.
 
-The `appRun` task builds the war and runs it on an embedded Jetty 12 (Jakarta EE10) launcher
-(`ExampleJettyServer`) on port 8080. Requires a **JDK 25** — Frontcache 2.14.0 is Java 25
-bytecode and Jakarta EE 10.
+| what this example showed | where it is now |
+|---|---|
+| `FrontCacheFilter` registered on the app | [`FilterMode.java`](../shop/origins/java/src/main/java/com/example/shop/FilterMode.java); the `web.xml` form is in [deployment-usecases.md §1.2](https://github.com/eternita/frontcache/blob/main/docs/deployment-usecases.md) |
+| a `FRONTCACHE_HOME/conf` for filter mode | [`shop/frontcache/conf`](../shop/frontcache/conf/), which the filter mode mounts as its `FRONTCACHE_HOME/conf` |
+| three fragments with different TTLs | [chapter 2](../shop/tutorial/02-personalised-page.md): a personalised page, mostly cached |
+| the `<fc:component>` / `<fc:include>` tags | [jsp-tags.md](https://github.com/eternita/frontcache/blob/main/docs/jsp-tags.md), with a worked page |
 
-`frontcache-core` comes from the published artifact (see the `repositories` block in
-`build.gradle`), so this directory builds standalone: copy it anywhere and it still works.
-
-point browser to http://localhost:8080/example/index.jsp
-
-### Check logs to HTTP header for the first and second requests ###
-
-**For the first request all includes are dynamic (from origin)**
-
-![Alt](../images/frontcache-jsp/headers-1-request.png "first request")
-
-**For the second request 'User Profile' section is dynamic and all other includes are from cache**
-
-![Alt](../images/frontcache-jsp/headers-2-request.png "second request")
-
-### Development steps ###
-
-**Create regular JSP-based web application project**
-
-![Alt](../images/frontcache-jsp/jsp-web-project.png "Regular JSP-based web application project")
-
-**Download/extract/copy FRONTCACHE_HOME directory to the project**
-
-![Alt](../images/frontcache-jsp/add-frontcache-home-dir.png "Add FRONTCACHE_HOME directory")
-
-
-**Edit build.gradle**
- - add Frontcache Maven dependency
- - set environment variable to FRONTCACHE_HOME directory
-
-![Alt](../images/frontcache-jsp/edit-build-gradle.png "Edit build.gradle") 
- 
-**Add Frontcache Filter to web.xml**
-
-![Alt](../images/frontcache-jsp/edit-web-xml.png "Edit web.xml") 
+The last release with this example is
+[Frontcache 2.14.0](https://github.com/eternita/edge-examples/tree/acba9e6/frontcache-jsp). This README goes away
+with the next release.

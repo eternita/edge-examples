@@ -2,7 +2,7 @@
 
 The store of [SPEC.md](../../SPEC.md) in plain PHP 8.4: Apache with mod_php (prefork), one front controller,
 [mustache/mustache](https://github.com/bobthecow/mustache.php) for the shared templates, and no framework. It is the
-most common way PHP is still deployed, and it succeeds the older [frontcache-php](../../../frontcache-php/) example
+most common way PHP is still deployed, and it succeeds the retired `frontcache-php` example
 (use case #2: Frontcache as a standalone proxy in front of an app in any language).
 
 | file | |
