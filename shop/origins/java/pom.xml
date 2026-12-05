@@ -38,6 +38,17 @@
 	</properties>
 
 	<repositories>
+		<!-- Maven Central first: Maven tries repositories in this order (the super POM's central would come
+		     last), and repo.eternita.co answers 403, not 404, for an artifact it does not host. With eternita
+		     first every Central artifact - the parent POM included - is asked there and refused first, and if
+		     Central then fails too Maven reports only that 403, hiding the real error. -->
+		<repository>
+			<id>central</id>
+			<url>https://repo.maven.apache.org/maven2</url>
+			<snapshots>
+				<enabled>false</enabled>
+			</snapshots>
+		</repository>
 		<!-- Frontcache artifacts. Public read - no credentials needed. -->
 		<repository>
 			<id>eternita</id>
