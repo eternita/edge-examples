@@ -1,0 +1,57 @@
+:root { --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; --accent: #f59f00; --bg: #fafaf9; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+a { color: inherit; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 48px; }
+h1 { font-size: 2rem; margin: 0 0 8px; }
+h2 { font-size: 1.25rem; margin: 32px 0 12px; }
+.muted { color: var(--muted); }
+.error { color: #c92a2a; }
+
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 12px 20px; background: var(--ink); color: #fff; }
+.site-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; flex: 1; }
+.logo { font-weight: 800; letter-spacing: .02em; text-decoration: none; color: var(--accent); font-size: 1.2rem; }
+.site-header nav { display: flex; gap: 16px; }
+.site-header nav a { text-decoration: none; opacity: .9; }
+.site-header nav a:hover { opacity: 1; text-decoration: underline; }
+.search { display: flex; gap: 6px; }
+.search input { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); min-width: 200px; }
+.search button, button { padding: 6px 14px; border-radius: 6px; border: 0; background: var(--accent); color: var(--ink); font-weight: 600; cursor: pointer; }
+.search.big input { min-width: 320px; font-size: 1.05rem; }
+.session { display: flex; gap: 16px; align-items: center; }
+.cart-badge { font-weight: 600; }
+form.inline { display: inline; }
+button.link { background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline; font-weight: 400; }
+
+.hero { padding: 24px 0 8px; }
+.promo { margin: 24px 0; padding: 12px 16px; border-radius: 8px; background: #fff4e6; border: 1px solid #ffd8a8; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.card a { text-decoration: none; }
+.card h3 { font-size: 1rem; margin: 8px 0 4px; }
+.price { font-weight: 700; margin: 0; }
+.price.big { font-size: 1.6rem; }
+.product-image { display: block; width: 100%; height: auto; }
+.categories { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; list-style: none; }
+.categories a { display: block; padding: 10px 18px; border-radius: 8px; color: #fff; background: var(--c); text-decoration: none; font-weight: 600; }
+
+.product { display: grid; grid-template-columns: minmax(240px, 420px) 1fr; gap: 32px; }
+.crumbs { margin: 0; color: var(--muted); }
+.stock { margin: 8px 0 16px; }
+.stock.low { color: #e8590c; font-weight: 600; }
+.stock.out { color: #c92a2a; font-weight: 600; }
+.specs table, table.cart, table.orders { border-collapse: collapse; min-width: 360px; }
+.specs th, .specs td, .cart th, .cart td, .orders th, .orders td { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+.cart .sum td { font-weight: 700; }
+.login label { display: block; margin: 12px 0; }
+.login input { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); }
+
+.site-footer { max-width: 1100px; margin: 0 auto; padding: 16px 20px 40px; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
+/* The honeypot: invisible to people, present for anything that follows every link. */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Render stamps (see stamps.js). */
+.stamp { display: none; }
+html.stamps .stamp { display: inline-block; margin: 2px 0; padding: 1px 6px; border-radius: 4px; font: 11px/1.4 ui-monospace, Menlo, monospace; color: #fff; background: #7048e8; }
+
+@media (max-width: 720px) { .product { grid-template-columns: 1fr; } }

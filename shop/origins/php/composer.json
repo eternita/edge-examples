@@ -1,0 +1,17 @@
+{
+    "name": "edge-supply/origin-php",
+    "description": "Edge Supply, the Frontcache demo store: the PHP origin (see ../../SPEC.md)",
+    "license": "Apache-2.0",
+    "type": "project",
+    "require": {
+        "php": ">=8.4",
+        "mustache/mustache": "^3.2"
+    },
+    "config": {
+        "platform": {
+            "php": "8.4"
+        },
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

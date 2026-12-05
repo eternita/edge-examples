@@ -2,14 +2,18 @@
 /.claude
 .DS_Store
 
-# Build outputs and runtime state of the examples. None of this belongs in the repo: a fresh
-# clone should build its own, and a committed build/ leaves stale jars and Gradle report files
-# lying around for the next reader.
-/*/build/
-/*/target/
-/*/.gradle/
-/*/FRONTCACHE_HOME/cache/
-/*/FRONTCACHE_HOME/logs/
+# Build outputs and local state of the examples. None of this belongs in the repo: a fresh
+# clone should build its own.
 
 # front-door/docker: the .env copied from .env.example and edited for a real origin
 /front-door/docker/.env
+
+# shop: the .env copied from .env.example, and each origin's local dependencies and build output
+/shop/.env
+/shop/origins/*/node_modules/
+/shop/origins/*/.venv/
+/shop/origins/*/target/
+/shop/origins/*/vendor/
+# the edge's backups of a config file it rewrote (set-config, the console's Save: chapter 19)
+/shop/frontcache/conf/*.backup-*
+__pycache__/

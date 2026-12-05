@@ -1,0 +1,1370 @@
+{
+  "categories": [
+    {
+      "slug": "tools",
+      "name": "Tools",
+      "color": "#d9480f"
+    },
+    {
+      "slug": "camping",
+      "name": "Camping",
+      "color": "#2b8a3e"
+    },
+    {
+      "slug": "lighting",
+      "name": "Lighting",
+      "color": "#f08c00"
+    },
+    {
+      "slug": "workwear",
+      "name": "Workwear",
+      "color": "#1971c2"
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "category": "tools",
+      "name": "Ridge Hammer",
+      "price": "88.19",
+      "stock": 37,
+      "color": "#d9480f",
+      "specs": {
+        "material": "chrome vanadium",
+        "weight": "203 g",
+        "warranty": "2 years",
+        "sku": "ES-TOO-0001"
+      }
+    },
+    {
+      "id": 2,
+      "category": "tools",
+      "name": "Ridge Wrench",
+      "price": "167.39",
+      "stock": 33,
+      "color": "#d9480f",
+      "specs": {
+        "material": "carbon steel",
+        "weight": "256 g",
+        "warranty": "3 years",
+        "sku": "ES-TOO-0002"
+      }
+    },
+    {
+      "id": 3,
+      "category": "tools",
+      "name": "Ridge Screwdriver Set",
+      "price": "66.59",
+      "stock": 29,
+      "color": "#d9480f",
+      "specs": {
+        "material": "hardened alloy",
+        "weight": "309 g",
+        "warranty": "4 years",
+        "sku": "ES-TOO-0003"
+      }
+    },
+    {
+      "id": 4,
+      "category": "tools",
+      "name": "Ridge Pliers",
+      "price": "145.79",
+      "stock": 25,
+      "color": "#d9480f",
+      "specs": {
+        "material": "forged steel",
+        "weight": "362 g",
+        "warranty": "5 years",
+        "sku": "ES-TOO-0004"
+      }
+    },
+    {
+      "id": 5,
+      "category": "tools",
+      "name": "Ridge Chisel",
+      "price": "44.99",
+      "stock": 21,
+      "color": "#d9480f",
+      "specs": {
+        "material": "chrome vanadium",
+        "weight": "415 g",
+        "warranty": "1 years",
+        "sku": "ES-TOO-0005"
+      }
+    },
+    {
+      "id": 6,
+      "category": "tools",
+      "name": "Ridge Hand Saw",
+      "price": "124.09",
+      "stock": 17,
+      "color": "#d9480f",
+      "specs": {
+        "material": "carbon steel",
+        "weight": "468 g",
+        "warranty": "2 years",
+        "sku": "ES-TOO-0006"
+      }
+    },
+    {
+      "id": 7,
+      "category": "tools",
+      "name": "Ridge Tape Measure",
+      "price": "23.29",
+      "stock": 13,
+      "color": "#d9480f",
+      "specs": {
+        "material": "hardened alloy",
+        "weight": "521 g",
+        "warranty": "3 years",
+        "sku": "ES-TOO-0007"
+      }
+    },
+    {
+      "id": 8,
+      "category": "tools",
+      "name": "Ridge Level",
+      "price": "102.49",
+      "stock": 9,
+      "color": "#d9480f",
+      "specs": {
+        "material": "forged steel",
+        "weight": "574 g",
+        "warranty": "4 years",
+        "sku": "ES-TOO-0008"
+      }
+    },
+    {
+      "id": 9,
+      "category": "tools",
+      "name": "Ridge Utility Knife",
+      "price": "181.69",
+      "stock": 5,
+      "color": "#d9480f",
+      "specs": {
+        "material": "chrome vanadium",
+        "weight": "627 g",
+        "warranty": "5 years",
+        "sku": "ES-TOO-0009"
+      }
+    },
+    {
+      "id": 10,
+      "category": "tools",
+      "name": "Ridge Clamp",
+      "price": "80.89",
+      "stock": 1,
+      "color": "#d9480f",
+      "specs": {
+        "material": "carbon steel",
+        "weight": "680 g",
+        "warranty": "1 years",
+        "sku": "ES-TOO-0010"
+      }
+    },
+    {
+      "id": 11,
+      "category": "tools",
+      "name": "Ridge Mallet",
+      "price": "160.09",
+      "stock": 38,
+      "color": "#d9480f",
+      "specs": {
+        "material": "hardened alloy",
+        "weight": "733 g",
+        "warranty": "2 years",
+        "sku": "ES-TOO-0011"
+      }
+    },
+    {
+      "id": 12,
+      "category": "tools",
+      "name": "Ridge File Set",
+      "price": "59.29",
+      "stock": 34,
+      "color": "#d9480f",
+      "specs": {
+        "material": "forged steel",
+        "weight": "786 g",
+        "warranty": "3 years",
+        "sku": "ES-TOO-0012"
+      }
+    },
+    {
+      "id": 13,
+      "category": "tools",
+      "name": "Summit Hammer",
+      "price": "138.49",
+      "stock": 30,
+      "color": "#d9480f",
+      "specs": {
+        "material": "chrome vanadium",
+        "weight": "839 g",
+        "warranty": "4 years",
+        "sku": "ES-TOO-0013"
+      }
+    },
+    {
+      "id": 14,
+      "category": "tools",
+      "name": "Summit Wrench",
+      "price": "37.69",
+      "stock": 26,
+      "color": "#d9480f",
+      "specs": {
+        "material": "carbon steel",
+        "weight": "892 g",
+        "warranty": "5 years",
+        "sku": "ES-TOO-0014"
+      }
+    },
+    {
+      "id": 15,
+      "category": "tools",
+      "name": "Summit Screwdriver Set",
+      "price": "116.89",
+      "stock": 22,
+      "color": "#d9480f",
+      "specs": {
+        "material": "hardened alloy",
+        "weight": "945 g",
+        "warranty": "1 years",
+        "sku": "ES-TOO-0015"
+      }
+    },
+    {
+      "id": 16,
+      "category": "tools",
+      "name": "Summit Pliers",
+      "price": "15.99",
+      "stock": 18,
+      "color": "#d9480f",
+      "specs": {
+        "material": "forged steel",
+        "weight": "998 g",
+        "warranty": "2 years",
+        "sku": "ES-TOO-0016"
+      }
+    },
+    {
+      "id": 17,
+      "category": "tools",
+      "name": "Summit Chisel",
+      "price": "95.19",
+      "stock": 14,
+      "color": "#d9480f",
+      "specs": {
+        "material": "chrome vanadium",
+        "weight": "1051 g",
+        "warranty": "3 years",
+        "sku": "ES-TOO-0017"
+      }
+    },
+    {
+      "id": 18,
+      "category": "tools",
+      "name": "Summit Hand Saw",
+      "price": "174.39",
+      "stock": 10,
+      "color": "#d9480f",
+      "specs": {
+        "material": "carbon steel",
+        "weight": "1104 g",
+        "warranty": "4 years",
+        "sku": "ES-TOO-0018"
+      }
+    },
+    {
+      "id": 19,
+      "category": "tools",
+      "name": "Summit Tape Measure",
+      "price": "73.59",
+      "stock": 6,
+      "color": "#d9480f",
+      "specs": {
+        "material": "hardened alloy",
+        "weight": "1157 g",
+        "warranty": "5 years",
+        "sku": "ES-TOO-0019"
+      }
+    },
+    {
+      "id": 20,
+      "category": "tools",
+      "name": "Summit Level",
+      "price": "152.79",
+      "stock": 2,
+      "color": "#d9480f",
+      "specs": {
+        "material": "forged steel",
+        "weight": "1210 g",
+        "warranty": "1 years",
+        "sku": "ES-TOO-0020"
+      }
+    },
+    {
+      "id": 21,
+      "category": "tools",
+      "name": "Summit Utility Knife",
+      "price": "51.99",
+      "stock": 39,
+      "color": "#d9480f",
+      "specs": {
+        "material": "chrome vanadium",
+        "weight": "1263 g",
+        "warranty": "2 years",
+        "sku": "ES-TOO-0021"
+      }
+    },
+    {
+      "id": 22,
+      "category": "tools",
+      "name": "Summit Clamp",
+      "price": "131.19",
+      "stock": 35,
+      "color": "#d9480f",
+      "specs": {
+        "material": "carbon steel",
+        "weight": "1316 g",
+        "warranty": "3 years",
+        "sku": "ES-TOO-0022"
+      }
+    },
+    {
+      "id": 23,
+      "category": "tools",
+      "name": "Summit Mallet",
+      "price": "30.39",
+      "stock": 31,
+      "color": "#d9480f",
+      "specs": {
+        "material": "hardened alloy",
+        "weight": "1369 g",
+        "warranty": "4 years",
+        "sku": "ES-TOO-0023"
+      }
+    },
+    {
+      "id": 24,
+      "category": "tools",
+      "name": "Summit File Set",
+      "price": "109.59",
+      "stock": 27,
+      "color": "#d9480f",
+      "specs": {
+        "material": "forged steel",
+        "weight": "1422 g",
+        "warranty": "5 years",
+        "sku": "ES-TOO-0024"
+      }
+    },
+    {
+      "id": 25,
+      "category": "camping",
+      "name": "Ridge Tent",
+      "price": "188.79",
+      "stock": 23,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "aluminium",
+        "weight": "1475 g",
+        "warranty": "1 years",
+        "sku": "ES-CAM-0025"
+      }
+    },
+    {
+      "id": 26,
+      "category": "camping",
+      "name": "Ridge Sleeping Bag",
+      "price": "87.89",
+      "stock": 19,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "titanium",
+        "weight": "1528 g",
+        "warranty": "2 years",
+        "sku": "ES-CAM-0026"
+      }
+    },
+    {
+      "id": 27,
+      "category": "camping",
+      "name": "Ridge Camp Stove",
+      "price": "167.09",
+      "stock": 15,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "polyester",
+        "weight": "1581 g",
+        "warranty": "3 years",
+        "sku": "ES-CAM-0027"
+      }
+    },
+    {
+      "id": 28,
+      "category": "camping",
+      "name": "Ridge Water Filter",
+      "price": "66.29",
+      "stock": 11,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "ripstop nylon",
+        "weight": "1634 g",
+        "warranty": "4 years",
+        "sku": "ES-CAM-0028"
+      }
+    },
+    {
+      "id": 29,
+      "category": "camping",
+      "name": "Ridge Trekking Pole",
+      "price": "145.49",
+      "stock": 7,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "aluminium",
+        "weight": "1687 g",
+        "warranty": "5 years",
+        "sku": "ES-CAM-0029"
+      }
+    },
+    {
+      "id": 30,
+      "category": "camping",
+      "name": "Ridge Dry Bag",
+      "price": "44.69",
+      "stock": 3,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "titanium",
+        "weight": "1740 g",
+        "warranty": "1 years",
+        "sku": "ES-CAM-0030"
+      }
+    },
+    {
+      "id": 31,
+      "category": "camping",
+      "name": "Ridge Camp Chair",
+      "price": "123.89",
+      "stock": 40,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "polyester",
+        "weight": "1793 g",
+        "warranty": "2 years",
+        "sku": "ES-CAM-0031"
+      }
+    },
+    {
+      "id": 32,
+      "category": "camping",
+      "name": "Ridge Hammock",
+      "price": "23.09",
+      "stock": 36,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "ripstop nylon",
+        "weight": "1846 g",
+        "warranty": "3 years",
+        "sku": "ES-CAM-0032"
+      }
+    },
+    {
+      "id": 33,
+      "category": "camping",
+      "name": "Ridge Cook Set",
+      "price": "102.29",
+      "stock": 32,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "aluminium",
+        "weight": "1899 g",
+        "warranty": "4 years",
+        "sku": "ES-CAM-0033"
+      }
+    },
+    {
+      "id": 34,
+      "category": "camping",
+      "name": "Ridge Tarp",
+      "price": "181.49",
+      "stock": 28,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "titanium",
+        "weight": "1952 g",
+        "warranty": "5 years",
+        "sku": "ES-CAM-0034"
+      }
+    },
+    {
+      "id": 35,
+      "category": "camping",
+      "name": "Ridge Bivy Sack",
+      "price": "80.69",
+      "stock": 24,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "polyester",
+        "weight": "155 g",
+        "warranty": "1 years",
+        "sku": "ES-CAM-0035"
+      }
+    },
+    {
+      "id": 36,
+      "category": "camping",
+      "name": "Ridge Mug",
+      "price": "159.79",
+      "stock": 20,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "ripstop nylon",
+        "weight": "208 g",
+        "warranty": "2 years",
+        "sku": "ES-CAM-0036"
+      }
+    },
+    {
+      "id": 37,
+      "category": "camping",
+      "name": "Summit Tent",
+      "price": "58.99",
+      "stock": 16,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "aluminium",
+        "weight": "261 g",
+        "warranty": "3 years",
+        "sku": "ES-CAM-0037"
+      }
+    },
+    {
+      "id": 38,
+      "category": "camping",
+      "name": "Summit Sleeping Bag",
+      "price": "138.19",
+      "stock": 12,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "titanium",
+        "weight": "314 g",
+        "warranty": "4 years",
+        "sku": "ES-CAM-0038"
+      }
+    },
+    {
+      "id": 39,
+      "category": "camping",
+      "name": "Summit Camp Stove",
+      "price": "37.39",
+      "stock": 8,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "polyester",
+        "weight": "367 g",
+        "warranty": "5 years",
+        "sku": "ES-CAM-0039"
+      }
+    },
+    {
+      "id": 40,
+      "category": "camping",
+      "name": "Summit Water Filter",
+      "price": "116.59",
+      "stock": 4,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "ripstop nylon",
+        "weight": "420 g",
+        "warranty": "1 years",
+        "sku": "ES-CAM-0040"
+      }
+    },
+    {
+      "id": 41,
+      "category": "camping",
+      "name": "Summit Trekking Pole",
+      "price": "15.79",
+      "stock": 0,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "aluminium",
+        "weight": "473 g",
+        "warranty": "2 years",
+        "sku": "ES-CAM-0041"
+      }
+    },
+    {
+      "id": 42,
+      "category": "camping",
+      "name": "Summit Dry Bag",
+      "price": "94.99",
+      "stock": 37,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "titanium",
+        "weight": "526 g",
+        "warranty": "3 years",
+        "sku": "ES-CAM-0042"
+      }
+    },
+    {
+      "id": 43,
+      "category": "camping",
+      "name": "Summit Camp Chair",
+      "price": "174.19",
+      "stock": 33,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "polyester",
+        "weight": "579 g",
+        "warranty": "4 years",
+        "sku": "ES-CAM-0043"
+      }
+    },
+    {
+      "id": 44,
+      "category": "camping",
+      "name": "Summit Hammock",
+      "price": "73.39",
+      "stock": 29,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "ripstop nylon",
+        "weight": "632 g",
+        "warranty": "5 years",
+        "sku": "ES-CAM-0044"
+      }
+    },
+    {
+      "id": 45,
+      "category": "camping",
+      "name": "Summit Cook Set",
+      "price": "152.59",
+      "stock": 25,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "aluminium",
+        "weight": "685 g",
+        "warranty": "1 years",
+        "sku": "ES-CAM-0045"
+      }
+    },
+    {
+      "id": 46,
+      "category": "camping",
+      "name": "Summit Tarp",
+      "price": "51.69",
+      "stock": 21,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "titanium",
+        "weight": "738 g",
+        "warranty": "2 years",
+        "sku": "ES-CAM-0046"
+      }
+    },
+    {
+      "id": 47,
+      "category": "camping",
+      "name": "Summit Bivy Sack",
+      "price": "130.89",
+      "stock": 17,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "polyester",
+        "weight": "791 g",
+        "warranty": "3 years",
+        "sku": "ES-CAM-0047"
+      }
+    },
+    {
+      "id": 48,
+      "category": "camping",
+      "name": "Summit Mug",
+      "price": "30.09",
+      "stock": 13,
+      "color": "#2b8a3e",
+      "specs": {
+        "material": "ripstop nylon",
+        "weight": "844 g",
+        "warranty": "4 years",
+        "sku": "ES-CAM-0048"
+      }
+    },
+    {
+      "id": 49,
+      "category": "lighting",
+      "name": "Ridge Headlamp",
+      "price": "109.29",
+      "stock": 9,
+      "color": "#f08c00",
+      "specs": {
+        "material": "ABS polymer",
+        "weight": "897 g",
+        "warranty": "5 years",
+        "sku": "ES-LIG-0049"
+      }
+    },
+    {
+      "id": 50,
+      "category": "lighting",
+      "name": "Ridge Lantern",
+      "price": "188.49",
+      "stock": 5,
+      "color": "#f08c00",
+      "specs": {
+        "material": "polycarbonate",
+        "weight": "950 g",
+        "warranty": "1 years",
+        "sku": "ES-LIG-0050"
+      }
+    },
+    {
+      "id": 51,
+      "category": "lighting",
+      "name": "Ridge Flashlight",
+      "price": "87.69",
+      "stock": 1,
+      "color": "#f08c00",
+      "specs": {
+        "material": "stainless steel",
+        "weight": "1003 g",
+        "warranty": "2 years",
+        "sku": "ES-LIG-0051"
+      }
+    },
+    {
+      "id": 52,
+      "category": "lighting",
+      "name": "Ridge Work Light",
+      "price": "166.89",
+      "stock": 38,
+      "color": "#f08c00",
+      "specs": {
+        "material": "anodised aluminium",
+        "weight": "1056 g",
+        "warranty": "3 years",
+        "sku": "ES-LIG-0052"
+      }
+    },
+    {
+      "id": 53,
+      "category": "lighting",
+      "name": "Ridge Bike Light",
+      "price": "66.09",
+      "stock": 34,
+      "color": "#f08c00",
+      "specs": {
+        "material": "ABS polymer",
+        "weight": "1109 g",
+        "warranty": "4 years",
+        "sku": "ES-LIG-0053"
+      }
+    },
+    {
+      "id": 54,
+      "category": "lighting",
+      "name": "Ridge String Lights",
+      "price": "145.29",
+      "stock": 30,
+      "color": "#f08c00",
+      "specs": {
+        "material": "polycarbonate",
+        "weight": "1162 g",
+        "warranty": "5 years",
+        "sku": "ES-LIG-0054"
+      }
+    },
+    {
+      "id": 55,
+      "category": "lighting",
+      "name": "Ridge Tap Light",
+      "price": "44.49",
+      "stock": 26,
+      "color": "#f08c00",
+      "specs": {
+        "material": "stainless steel",
+        "weight": "1215 g",
+        "warranty": "1 years",
+        "sku": "ES-LIG-0055"
+      }
+    },
+    {
+      "id": 56,
+      "category": "lighting",
+      "name": "Ridge Floodlight",
+      "price": "123.59",
+      "stock": 22,
+      "color": "#f08c00",
+      "specs": {
+        "material": "anodised aluminium",
+        "weight": "1268 g",
+        "warranty": "2 years",
+        "sku": "ES-LIG-0056"
+      }
+    },
+    {
+      "id": 57,
+      "category": "lighting",
+      "name": "Ridge Penlight",
+      "price": "22.79",
+      "stock": 18,
+      "color": "#f08c00",
+      "specs": {
+        "material": "ABS polymer",
+        "weight": "1321 g",
+        "warranty": "3 years",
+        "sku": "ES-LIG-0057"
+      }
+    },
+    {
+      "id": 58,
+      "category": "lighting",
+      "name": "Ridge Clip Light",
+      "price": "101.99",
+      "stock": 14,
+      "color": "#f08c00",
+      "specs": {
+        "material": "polycarbonate",
+        "weight": "1374 g",
+        "warranty": "4 years",
+        "sku": "ES-LIG-0058"
+      }
+    },
+    {
+      "id": 59,
+      "category": "lighting",
+      "name": "Ridge Torch",
+      "price": "181.19",
+      "stock": 10,
+      "color": "#f08c00",
+      "specs": {
+        "material": "stainless steel",
+        "weight": "1427 g",
+        "warranty": "5 years",
+        "sku": "ES-LIG-0059"
+      }
+    },
+    {
+      "id": 60,
+      "category": "lighting",
+      "name": "Ridge Beacon",
+      "price": "80.39",
+      "stock": 6,
+      "color": "#f08c00",
+      "specs": {
+        "material": "anodised aluminium",
+        "weight": "1480 g",
+        "warranty": "1 years",
+        "sku": "ES-LIG-0060"
+      }
+    },
+    {
+      "id": 61,
+      "category": "lighting",
+      "name": "Summit Headlamp",
+      "price": "159.59",
+      "stock": 2,
+      "color": "#f08c00",
+      "specs": {
+        "material": "ABS polymer",
+        "weight": "1533 g",
+        "warranty": "2 years",
+        "sku": "ES-LIG-0061"
+      }
+    },
+    {
+      "id": 62,
+      "category": "lighting",
+      "name": "Summit Lantern",
+      "price": "58.79",
+      "stock": 39,
+      "color": "#f08c00",
+      "specs": {
+        "material": "polycarbonate",
+        "weight": "1586 g",
+        "warranty": "3 years",
+        "sku": "ES-LIG-0062"
+      }
+    },
+    {
+      "id": 63,
+      "category": "lighting",
+      "name": "Summit Flashlight",
+      "price": "137.99",
+      "stock": 35,
+      "color": "#f08c00",
+      "specs": {
+        "material": "stainless steel",
+        "weight": "1639 g",
+        "warranty": "4 years",
+        "sku": "ES-LIG-0063"
+      }
+    },
+    {
+      "id": 64,
+      "category": "lighting",
+      "name": "Summit Work Light",
+      "price": "37.19",
+      "stock": 31,
+      "color": "#f08c00",
+      "specs": {
+        "material": "anodised aluminium",
+        "weight": "1692 g",
+        "warranty": "5 years",
+        "sku": "ES-LIG-0064"
+      }
+    },
+    {
+      "id": 65,
+      "category": "lighting",
+      "name": "Summit Bike Light",
+      "price": "116.39",
+      "stock": 27,
+      "color": "#f08c00",
+      "specs": {
+        "material": "ABS polymer",
+        "weight": "1745 g",
+        "warranty": "1 years",
+        "sku": "ES-LIG-0065"
+      }
+    },
+    {
+      "id": 66,
+      "category": "lighting",
+      "name": "Summit String Lights",
+      "price": "15.49",
+      "stock": 23,
+      "color": "#f08c00",
+      "specs": {
+        "material": "polycarbonate",
+        "weight": "1798 g",
+        "warranty": "2 years",
+        "sku": "ES-LIG-0066"
+      }
+    },
+    {
+      "id": 67,
+      "category": "lighting",
+      "name": "Summit Tap Light",
+      "price": "94.69",
+      "stock": 19,
+      "color": "#f08c00",
+      "specs": {
+        "material": "stainless steel",
+        "weight": "1851 g",
+        "warranty": "3 years",
+        "sku": "ES-LIG-0067"
+      }
+    },
+    {
+      "id": 68,
+      "category": "lighting",
+      "name": "Summit Floodlight",
+      "price": "173.89",
+      "stock": 15,
+      "color": "#f08c00",
+      "specs": {
+        "material": "anodised aluminium",
+        "weight": "1904 g",
+        "warranty": "4 years",
+        "sku": "ES-LIG-0068"
+      }
+    },
+    {
+      "id": 69,
+      "category": "lighting",
+      "name": "Summit Penlight",
+      "price": "73.09",
+      "stock": 11,
+      "color": "#f08c00",
+      "specs": {
+        "material": "ABS polymer",
+        "weight": "1957 g",
+        "warranty": "5 years",
+        "sku": "ES-LIG-0069"
+      }
+    },
+    {
+      "id": 70,
+      "category": "lighting",
+      "name": "Summit Clip Light",
+      "price": "152.29",
+      "stock": 7,
+      "color": "#f08c00",
+      "specs": {
+        "material": "polycarbonate",
+        "weight": "160 g",
+        "warranty": "1 years",
+        "sku": "ES-LIG-0070"
+      }
+    },
+    {
+      "id": 71,
+      "category": "lighting",
+      "name": "Summit Torch",
+      "price": "51.49",
+      "stock": 3,
+      "color": "#f08c00",
+      "specs": {
+        "material": "stainless steel",
+        "weight": "213 g",
+        "warranty": "2 years",
+        "sku": "ES-LIG-0071"
+      }
+    },
+    {
+      "id": 72,
+      "category": "lighting",
+      "name": "Summit Beacon",
+      "price": "130.69",
+      "stock": 40,
+      "color": "#f08c00",
+      "specs": {
+        "material": "anodised aluminium",
+        "weight": "266 g",
+        "warranty": "3 years",
+        "sku": "ES-LIG-0072"
+      }
+    },
+    {
+      "id": 73,
+      "category": "workwear",
+      "name": "Ridge Work Jacket",
+      "price": "29.89",
+      "stock": 36,
+      "color": "#1971c2",
+      "specs": {
+        "material": "duck cotton",
+        "weight": "319 g",
+        "warranty": "4 years",
+        "sku": "ES-WOR-0073"
+      }
+    },
+    {
+      "id": 74,
+      "category": "workwear",
+      "name": "Ridge Overalls",
+      "price": "109.09",
+      "stock": 32,
+      "color": "#1971c2",
+      "specs": {
+        "material": "leather",
+        "weight": "372 g",
+        "warranty": "5 years",
+        "sku": "ES-WOR-0074"
+      }
+    },
+    {
+      "id": 75,
+      "category": "workwear",
+      "name": "Ridge Work Gloves",
+      "price": "188.29",
+      "stock": 28,
+      "color": "#1971c2",
+      "specs": {
+        "material": "merino wool",
+        "weight": "425 g",
+        "warranty": "1 years",
+        "sku": "ES-WOR-0075"
+      }
+    },
+    {
+      "id": 76,
+      "category": "workwear",
+      "name": "Ridge Safety Boots",
+      "price": "87.39",
+      "stock": 24,
+      "color": "#1971c2",
+      "specs": {
+        "material": "waxed canvas",
+        "weight": "478 g",
+        "warranty": "2 years",
+        "sku": "ES-WOR-0076"
+      }
+    },
+    {
+      "id": 77,
+      "category": "workwear",
+      "name": "Ridge Tool Belt",
+      "price": "166.59",
+      "stock": 20,
+      "color": "#1971c2",
+      "specs": {
+        "material": "duck cotton",
+        "weight": "531 g",
+        "warranty": "3 years",
+        "sku": "ES-WOR-0077"
+      }
+    },
+    {
+      "id": 78,
+      "category": "workwear",
+      "name": "Ridge Knee Pads",
+      "price": "65.79",
+      "stock": 16,
+      "color": "#1971c2",
+      "specs": {
+        "material": "leather",
+        "weight": "584 g",
+        "warranty": "4 years",
+        "sku": "ES-WOR-0078"
+      }
+    },
+    {
+      "id": 79,
+      "category": "workwear",
+      "name": "Ridge Work Shirt",
+      "price": "144.99",
+      "stock": 12,
+      "color": "#1971c2",
+      "specs": {
+        "material": "merino wool",
+        "weight": "637 g",
+        "warranty": "5 years",
+        "sku": "ES-WOR-0079"
+      }
+    },
+    {
+      "id": 80,
+      "category": "workwear",
+      "name": "Ridge Beanie",
+      "price": "44.19",
+      "stock": 8,
+      "color": "#1971c2",
+      "specs": {
+        "material": "waxed canvas",
+        "weight": "690 g",
+        "warranty": "1 years",
+        "sku": "ES-WOR-0080"
+      }
+    },
+    {
+      "id": 81,
+      "category": "workwear",
+      "name": "Ridge Rain Pants",
+      "price": "123.39",
+      "stock": 4,
+      "color": "#1971c2",
+      "specs": {
+        "material": "duck cotton",
+        "weight": "743 g",
+        "warranty": "2 years",
+        "sku": "ES-WOR-0081"
+      }
+    },
+    {
+      "id": 82,
+      "category": "workwear",
+      "name": "Ridge Apron",
+      "price": "22.59",
+      "stock": 0,
+      "color": "#1971c2",
+      "specs": {
+        "material": "leather",
+        "weight": "796 g",
+        "warranty": "3 years",
+        "sku": "ES-WOR-0082"
+      }
+    },
+    {
+      "id": 83,
+      "category": "workwear",
+      "name": "Ridge Vest",
+      "price": "101.79",
+      "stock": 37,
+      "color": "#1971c2",
+      "specs": {
+        "material": "merino wool",
+        "weight": "849 g",
+        "warranty": "4 years",
+        "sku": "ES-WOR-0083"
+      }
+    },
+    {
+      "id": 84,
+      "category": "workwear",
+      "name": "Ridge Socks",
+      "price": "180.99",
+      "stock": 33,
+      "color": "#1971c2",
+      "specs": {
+        "material": "waxed canvas",
+        "weight": "902 g",
+        "warranty": "5 years",
+        "sku": "ES-WOR-0084"
+      }
+    },
+    {
+      "id": 85,
+      "category": "workwear",
+      "name": "Summit Work Jacket",
+      "price": "80.19",
+      "stock": 29,
+      "color": "#1971c2",
+      "specs": {
+        "material": "duck cotton",
+        "weight": "955 g",
+        "warranty": "1 years",
+        "sku": "ES-WOR-0085"
+      }
+    },
+    {
+      "id": 86,
+      "category": "workwear",
+      "name": "Summit Overalls",
+      "price": "159.29",
+      "stock": 25,
+      "color": "#1971c2",
+      "specs": {
+        "material": "leather",
+        "weight": "1008 g",
+        "warranty": "2 years",
+        "sku": "ES-WOR-0086"
+      }
+    },
+    {
+      "id": 87,
+      "category": "workwear",
+      "name": "Summit Work Gloves",
+      "price": "58.49",
+      "stock": 21,
+      "color": "#1971c2",
+      "specs": {
+        "material": "merino wool",
+        "weight": "1061 g",
+        "warranty": "3 years",
+        "sku": "ES-WOR-0087"
+      }
+    },
+    {
+      "id": 88,
+      "category": "workwear",
+      "name": "Summit Safety Boots",
+      "price": "137.69",
+      "stock": 17,
+      "color": "#1971c2",
+      "specs": {
+        "material": "waxed canvas",
+        "weight": "1114 g",
+        "warranty": "4 years",
+        "sku": "ES-WOR-0088"
+      }
+    },
+    {
+      "id": 89,
+      "category": "workwear",
+      "name": "Summit Tool Belt",
+      "price": "36.89",
+      "stock": 13,
+      "color": "#1971c2",
+      "specs": {
+        "material": "duck cotton",
+        "weight": "1167 g",
+        "warranty": "5 years",
+        "sku": "ES-WOR-0089"
+      }
+    },
+    {
+      "id": 90,
+      "category": "workwear",
+      "name": "Summit Knee Pads",
+      "price": "116.09",
+      "stock": 9,
+      "color": "#1971c2",
+      "specs": {
+        "material": "leather",
+        "weight": "1220 g",
+        "warranty": "1 years",
+        "sku": "ES-WOR-0090"
+      }
+    },
+    {
+      "id": 91,
+      "category": "workwear",
+      "name": "Summit Work Shirt",
+      "price": "15.29",
+      "stock": 5,
+      "color": "#1971c2",
+      "specs": {
+        "material": "merino wool",
+        "weight": "1273 g",
+        "warranty": "2 years",
+        "sku": "ES-WOR-0091"
+      }
+    },
+    {
+      "id": 92,
+      "category": "workwear",
+      "name": "Summit Beanie",
+      "price": "94.49",
+      "stock": 1,
+      "color": "#1971c2",
+      "specs": {
+        "material": "waxed canvas",
+        "weight": "1326 g",
+        "warranty": "3 years",
+        "sku": "ES-WOR-0092"
+      }
+    },
+    {
+      "id": 93,
+      "category": "workwear",
+      "name": "Summit Rain Pants",
+      "price": "173.69",
+      "stock": 38,
+      "color": "#1971c2",
+      "specs": {
+        "material": "duck cotton",
+        "weight": "1379 g",
+        "warranty": "4 years",
+        "sku": "ES-WOR-0093"
+      }
+    },
+    {
+      "id": 94,
+      "category": "workwear",
+      "name": "Summit Apron",
+      "price": "72.89",
+      "stock": 34,
+      "color": "#1971c2",
+      "specs": {
+        "material": "leather",
+        "weight": "1432 g",
+        "warranty": "5 years",
+        "sku": "ES-WOR-0094"
+      }
+    },
+    {
+      "id": 95,
+      "category": "workwear",
+      "name": "Summit Vest",
+      "price": "152.09",
+      "stock": 30,
+      "color": "#1971c2",
+      "specs": {
+        "material": "merino wool",
+        "weight": "1485 g",
+        "warranty": "1 years",
+        "sku": "ES-WOR-0095"
+      }
+    },
+    {
+      "id": 96,
+      "category": "workwear",
+      "name": "Summit Socks",
+      "price": "51.19",
+      "stock": 26,
+      "color": "#1971c2",
+      "specs": {
+        "material": "waxed canvas",
+        "weight": "1538 g",
+        "warranty": "2 years",
+        "sku": "ES-WOR-0096"
+      }
+    }
+  ]
+}

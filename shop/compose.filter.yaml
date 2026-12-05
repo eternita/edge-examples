@@ -1,0 +1,68 @@
+# Edge Supply in topology #1: Frontcache as a servlet filter inside the Java origin, and no edge container.
+#
+#   docker compose -f compose.yaml -f compose.filter.yaml up -d --wait
+#   docker compose -f compose.yaml -f compose.filter.yaml --profile tests run --rm tests
+#
+# (or `export COMPOSE_FILE=compose.yaml:compose.filter.yaml` once, and the commands of README.md as they are)
+#
+#   browser ──▶ java app :8080 ┬─ FrontCacheFilter ─▶ the shop      (one JVM, two connectors)
+#                     :8000 ───┴──────────────────────▶ the shop
+#
+# The service is still called `edge`: it is what visitors, the console, the tests and the simulator
+# reach, on the same names and addresses as the standalone edge (edge-direct, edge-cdn, 10.250.80.2).
+# It is also `origin` on the compose network, so /origin/stats and the filter's include fetches
+# (front-cache.origin-host=origin) land on its :8000, where the filter does not run. The edge config is
+# the same frontcache/conf, mounted as the app's FRONTCACHE_HOME/conf, so every chapter's rules apply as
+# they are. SHOP_LANG does not matter here: only the Java origin can host the filter.
+services:
+  origin:
+    # not started: the app below is its own origin
+    profiles: ["standalone-edge"]
+
+  edge:
+    image: edge-supply-origin-java
+    build:
+      context: .
+      dockerfile: origins/java/Dockerfile
+    # As root, like the frontcache-server image it stands in for: the console's config screens (chapter 19)
+    # write into the bind-mounted frontcache/conf, a directory of the checkout's owner, which the image's
+    # own user (uid 10001) cannot create files in on a Linux host.
+    user: root
+    environment:
+      SPRING_PROFILES_ACTIVE: filter
+      ORIGIN_DELAY_MS: "${ORIGIN_DELAY_MS:-150}"
+      EDGE_URLS: "http://edge:9080"
+      FC_API_KEY: "${FC_API_KEY:-CHANGE_ME}"
+      COMBINE: "${COMBINE:-on}"
+    ports: !override
+      - "8080:9080"
+      - "8000:8000"
+    networks: !override
+      default:
+        aliases: [edge-direct, origin]
+      cdn:
+        ipv4_address: 10.250.80.2
+        aliases: [edge-cdn]
+    volumes: !override
+      - ./frontcache/conf:/app/FRONTCACHE_HOME/conf
+      - ./frontcache/fallbacks:/app/FRONTCACHE_HOME/fallbacks
+      - edge-cache:/app/FRONTCACHE_HOME/cache
+      - edge-logs:/app/FRONTCACHE_HOME/logs
+    healthcheck:
+      # healthy once the filter answers its management API, not merely once the app is up
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9080/frontcache-io?action=get-cache-state"]
+      interval: 5s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    depends_on: !reset {}
+
+  # The same suite as compose.yaml's, but for chapter 9 (when the origin fails). Behind a standalone edge
+  # an origin that answers 5xx is an origin failure: the edge serves the fallback and counts it toward the
+  # breaker. In the filter, a cache miss runs the app in the same request, and Frontcache 2.14.0 relays the
+  # app's own 5xx to the visitor as it is - no fallback page, no 503. Frontcache 2.15.0 fixes that: when
+  # FC_VERSION moves to it, delete this override and the filter runs compose.yaml's list. (Chapters 20-22
+  # are out of both: they need services of their own.)
+  tests:
+    command: ["--test", "--jobs", "1", "--glob", "clean-start.hurl", "--glob", "origin/*.hurl",
+              "--glob", "edge/chapter-0[0-8].hurl", "--glob", "edge/chapter-1*.hurl", "--glob", "edge/chapter-2[3-9].hurl"]

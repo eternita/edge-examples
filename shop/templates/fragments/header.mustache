@@ -1,0 +1,6 @@
+<header class="site-header">
+<a class="logo" href="/">Edge Supply</a>
+<nav>{{#categories}}<a href="/c/{{slug}}">{{name}}</a>{{/categories}}</nav>
+<form class="search" action="/search" method="get"><input type="search" name="q" placeholder="Search the catalogue" aria-label="Search"><button>Search</button></form>
+<small class="stamp">header · {{rendered}}</small>
+</header>

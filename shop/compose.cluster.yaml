@@ -1,0 +1,61 @@
+# Edge Supply with two edges (tutorial chapter 22): a second Frontcache node in front of the same origin.
+#
+#   docker compose -f compose.yaml -f compose.cluster.yaml up -d --wait
+#   docker compose -f compose.yaml -f compose.cluster.yaml --profile tests run --rm tests --test edge/chapter-22.hurl
+#
+# (or `export COMPOSE_FILE=compose.yaml:compose.cluster.yaml` once, and the commands of README.md as they are)
+#
+#   browser ──▶ edge   :8080 ──┐
+#   browser ──▶ edge-2 :8081 ──┴──▶ origin :8000      console :7080 reads both; /admin/price invalidates both
+#
+# An override file rather than a profile, because a second edge changes two services that are already
+# there: the origin has to invalidate both edges, and the console has to list both. A real cluster puts
+# a load balancer (a GSLB, a CDN, nginx) in front of the edges; here each one has a port of its own, so
+# you can ask each one by name.
+services:
+  edge-2:
+    image: "pavlikovskiy/frontcache-server:${FC_VERSION:-2.14.0}"
+    ports:
+      - "8081:9080"
+    networks:
+      default:
+        aliases: [edge-2-direct]
+      # on the CDN's network too, beside the first edge, so a visitor's address arrives the same way at
+      # both (chapter 22 counts one visitor at each)
+      cdn:
+        ipv4_address: 10.250.80.3
+        aliases: [edge-2-cdn]
+    volumes:
+      # the same config as the first edge - a cluster runs one config - but a name of its own, which goes
+      # into x-frontcache-id and every log line
+      - ./frontcache/conf:/opt/frontcache-server/FRONTCACHE_HOME/conf
+      - ./frontcache/edge-2/frontcache.id:/opt/frontcache-server/FRONTCACHE_HOME/conf/frontcache.id:ro
+      - ./frontcache/fallbacks:/opt/frontcache-server/FRONTCACHE_HOME/fallbacks
+      # and a cache and logs of its own: nodes share nothing at runtime
+      - edge-2-cache:/opt/frontcache-server/FRONTCACHE_HOME/cache
+      - edge-2-logs:/opt/frontcache-server/FRONTCACHE_HOME/logs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9080/frontcache-io?action=get-cache-state"]
+      interval: 5s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    depends_on:
+      origin:
+        condition: service_healthy
+
+  origin:
+    environment:
+      # §8 of SPEC.md: /admin/price calls invalidate on every edge listed here
+      EDGE_URLS: "http://edge:9080,http://edge-2:9080"
+
+  console:
+    environment:
+      FC_NODES: "http://edge:9080/,http://edge-2:9080/"
+    depends_on:
+      edge-2:
+        condition: service_healthy
+
+volumes:
+  edge-2-cache:
+  edge-2-logs:

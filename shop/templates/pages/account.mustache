@@ -1,0 +1,10 @@
+{{> page-start}}
+<h1>{{name}}'s account</h1>
+<h2>Orders</h2>
+{{#hasOrders}}<table class="orders">
+<tr><th>Order</th><th>Items</th><th>Total</th></tr>
+{{#orders}}<tr><td>#{{number}}</td><td>{{items}}</td><td>${{total}}</td></tr>
+{{/orders}}</table>{{/hasOrders}}
+{{^hasOrders}}<p class="muted">No orders yet.</p>{{/hasOrders}}
+<small class="stamp">account page · {{rendered}}</small>
+{{> page-end}}

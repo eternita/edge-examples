@@ -1,0 +1,12 @@
+# Edge Supply, chapter 17: the addresses allowed to reach /admin/ (guard-rules.conf's admin-office),
+# one address or CIDR per line. On a real site: the office and the VPN.
+#
+# On this laptop that is every private address - your browser through the published port, a
+# container on the compose network - and never the internet the traffic simulator plays, whose
+# visitors come from the documentation ranges 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24.
+10.0.0.0/8
+172.16.0.0/12
+192.168.0.0/16
+127.0.0.0/8
+::1/128
+fc00::/7

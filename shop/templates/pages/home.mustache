@@ -1,0 +1,14 @@
+{{> page-start}}
+<section class="hero">
+<h1>Supplies for the edge of the map</h1>
+<p>Tools, camping kit, lighting and workwear. Ships from wherever is closest.</p>
+</section>
+<fc:include url="/fragments/promo" client="!customer"/>
+<h2>Featured</h2>
+<div class="grid">
+{{#featured}}<fc:include url="/fragments/product-card?id={{id}}"{{#combine}} combine="true"{{/combine}}/>
+{{/featured}}</div>
+<h2>Shop by category</h2>
+<ul class="categories">{{#categories}}<li><a href="/c/{{slug}}" style="--c: {{color}}">{{name}}</a></li>{{/categories}}</ul>
+<small class="stamp">home page · {{rendered}}</small>
+{{> page-end}}

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Edge Supply - the Java origin (Spring Boot 3, Java 25). See README.md.
+
+  One app, two topologies:
+    default profile   a plain origin on :8000, with the published frontcache-server image in front (#2)
+    filter profile    the same app with FrontCacheFilter inside it, serving the store on :9080 (#1)
+
+  frontcache-core is a dependency in both: the combine handler uses its CombineRequest / CombineResponse,
+  and the filter profile runs FrontCacheFilter from it. Frontcache 2.14.0 is Java 25 bytecode and Jakarta
+  EE 10 (jakarta.servlet), which is why this is Spring Boot 3.x.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>3.5.12</version>
+		<relativePath/>
+	</parent>
+
+	<groupId>com.example</groupId>
+	<artifactId>edge-supply-origin-java</artifactId>
+	<version>1.0.0</version>
+	<name>edge-supply-origin-java</name>
+	<description>Edge Supply, the Frontcache demo store: the Java origin, standalone or with the filter inside</description>
+
+	<licenses>
+		<license>
+			<name>Apache-2.0</name>
+		</license>
+	</licenses>
+
+	<properties>
+		<java.version>25</java.version>
+		<frontcache.version>2.14.0</frontcache.version>
+	</properties>
+
+	<repositories>
+		<!-- Maven Central first: Maven tries repositories in this order (the super POM's central would come
+		     last), and repo.eternita.co answers 403, not 404, for an artifact it does not host. With eternita
+		     first every Central artifact - the parent POM included - is asked there and refused first, and if
+		     Central then fails too Maven reports only that 403, hiding the real error. -->
+		<repository>
+			<id>central</id>
+			<url>https://repo.maven.apache.org/maven2</url>
+			<snapshots>
+				<enabled>false</enabled>
+			</snapshots>
+		</repository>
+		<!-- Frontcache artifacts. Public read - no credentials needed. -->
+		<repository>
+			<id>eternita</id>
+			<url>https://repo.eternita.co/maven2</url>
+		</repository>
+	</repositories>
+
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		<!-- Mustache, the templates every origin language shares. The version is Spring Boot's. -->
+		<dependency>
+			<groupId>com.samskivert</groupId>
+			<artifactId>jmustache</artifactId>
+		</dependency>
+		<!-- Frontcache: CombineRequest / CombineResponse for include combining, and FrontCacheFilter for
+		     the filter profile. -->
+		<dependency>
+			<groupId>org.frontcache</groupId>
+			<artifactId>frontcache-core</artifactId>
+			<version>${frontcache.version}</version>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<finalName>shop</finalName>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+</project>

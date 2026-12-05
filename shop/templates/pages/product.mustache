@@ -1,0 +1,19 @@
+{{> page-start}}
+<article class="product">
+<div class="product-media">{{> product-image}}</div>
+<div class="product-info">
+<p class="crumbs"><a href="/c/{{category}}">{{categoryName}}</a></p>
+<h1>{{name}}</h1>
+<p class="price big">${{price}}</p>
+<fc:include url="/fragments/stock?id={{id}}"/>
+<form action="/cart/add" method="post">
+<input type="hidden" name="id" value="{{id}}">
+<input type="hidden" name="return" value="/p/{{id}}">
+<button>Add to cart</button>
+</form>
+<small class="stamp">product page · {{rendered}}</small>
+</div>
+</article>
+<fc:include url="/fragments/promo" client="!customer"/>
+<fc:include url="/fragments/specs?id={{id}}" client="bot"/>
+{{> page-end}}

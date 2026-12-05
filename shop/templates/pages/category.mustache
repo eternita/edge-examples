@@ -1,0 +1,8 @@
+{{> page-start}}
+<h1>{{name}}</h1>
+<p class="muted">{{count}} products</p>
+<div class="grid">
+{{#products}}<fc:include url="/fragments/product-card?id={{id}}"{{#combine}} combine="true"{{/combine}}/>
+{{/products}}</div>
+<small class="stamp">category page · {{rendered}}</small>
+{{> page-end}}

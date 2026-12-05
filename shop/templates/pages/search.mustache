@@ -1,0 +1,9 @@
+{{> page-start}}
+<h1>Search</h1>
+<form class="search big" action="/search" method="get"><input type="search" name="q" value="{{q}}" aria-label="Search"><button>Search</button></form>
+{{#hasQuery}}<p class="muted">{{count}} results for "{{q}}"</p>{{/hasQuery}}
+<div class="grid">
+{{#results}}<fc:include url="/fragments/product-card?id={{id}}"{{#combine}} combine="true"{{/combine}}/>
+{{/results}}</div>
+<small class="stamp">search page · {{rendered}}</small>
+{{> page-end}}
