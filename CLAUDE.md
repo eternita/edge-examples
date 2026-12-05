@@ -101,6 +101,10 @@ docker compose --profile lab --profile tests run --rm tests --test lab/lab.hurl
 - **Chapter 19 rewrites `frontcache/conf/guard-rules.conf`** through `set-config` (the bind mount) and puts it back
   from what it read, dropping a `checkout-closed` line a failed run left. The edge leaves `*.backup-*` beside it, which
   `.gitignore` covers. If `git diff frontcache/conf` shows that rule after a run, the run failed half-way.
+  On a Linux host the rewritten file is the container user's (root) and mode 0600 - Frontcache 2.14.0 moves a
+  fresh temp file over it - so `chown` it back before `git diff` (CI's `operating` job does). For the same
+  reason the filter-mode app runs as root (`compose.filter.yaml`): as the image's uid 10001 it cannot create
+  the backup in a directory the checkout's owner owns.
 - **Frontcache 2.14.0 takes `X-Forwarded-Proto` as the scheme of its own request to the origin** (Jetty's forwarded
   customizer marks the request secure, from any client, and `FrontCacheEngine.getOriginUrl` follows `isSecure()`), so
   `shop/nginx/default.conf` sends no `X-Forwarded-Proto` and fixes the sign-in redirect with `proxy_redirect`.

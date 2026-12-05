@@ -67,7 +67,11 @@ jobs:
       - name: Run the flash sale against two edges
         run: docker compose --profile traffic run --rm -e DURATION=20s -e CHECK=1 traffic sale
       - name: The config is as it was (chapter 19 rewrites guard-rules.conf and puts it back)
-        run: git diff --exit-code -- frontcache/conf
+        # set-config replaces the file with one the edge (root in its container) created 0600, so the runner
+        # cannot read it until it owns it again
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" frontcache/conf
+          git diff --exit-code -- frontcache/conf
       - name: Logs
         if: failure()
         run: docker compose logs --no-color

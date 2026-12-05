@@ -24,6 +24,10 @@ services:
     build:
       context: .
       dockerfile: origins/java/Dockerfile
+    # As root, like the frontcache-server image it stands in for: the console's config screens (chapter 19)
+    # write into the bind-mounted frontcache/conf, a directory of the checkout's owner, which the image's
+    # own user (uid 10001) cannot create files in on a Linux host.
+    user: root
     environment:
       SPRING_PROFILES_ACTIVE: filter
       ORIGIN_DELAY_MS: "${ORIGIN_DELAY_MS:-150}"
