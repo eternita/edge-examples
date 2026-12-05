@@ -73,7 +73,7 @@ impostor-limit | client-type:impostor ; rate:20/1m      | challenge pow else rej
 The cache does the rest. A price change is one call per product, and the tag reaches every fragment that prints the
 price (chapter 5), so the sale price is everywhere at once, and nothing that does not show a price is touched.
 
-**Where a sale still hurts.** Two things in the numbers above are the edge doing what it was told, at a cost:
+**Where a sale still hurts.** Three things in the numbers above are the edge doing what it was told, at a cost:
 
 - **A cold cache meets the crowd at once.** When the run starts on an empty cache, forty shoppers ask for the home page
   in the same second, and the origin renders it about forty times (`"GET /": 42` above): the edge does not hold back
@@ -82,6 +82,12 @@ price (chapter 5), so the sale price is everywhere at once, and nothing that doe
   marked-down product page is a cold miss for whoever asks first. Warm what the sale will hit before it opens, with a
   `curl` per page right after the markdown. In topology #3 the origin runs the filter as well, and its cache absorbs
   the misses of many edges.
+- **A fresh install's lookup bulkhead is smaller than one page.** Every include is a `Cache-Hit` lookup, and the
+  category page makes 24 of them at once. A fresh install allows 10 at a time, and a lookup over the limit is
+  rejected and treated as a miss, so a cached card goes back to the origin. Whether that happens depends on timing,
+  so it shows up as a count that is sometimes 2 instead of 1. The shop's
+  [`resilience.properties`](../frontcache/conf/resilience.properties) allows 200, which covers a page's includes for
+  many visitors at once. Size it from the most includes a page has, times the page views you serve concurrently.
 - **Refusing does not slow a client down.** The flood got 281 `429`s in a minute, and asked again a moment after each
   one. A refusal costs the edge almost nothing, but the client is not slowed by it.
 

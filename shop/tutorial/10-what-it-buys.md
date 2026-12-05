@@ -47,11 +47,11 @@ Two things to know before quoting these numbers:
   instead, on a replay of production traffic.
 - **The edge's defaults have limits, and this load is near one.** A few cached fragments reach the origin even so (the
   "handful" above). Under a burst, the cache lookup's bulkhead (`Cache-Hit` in
-  [`resilience.properties`](../frontcache/conf/resilience.properties), a semaphore of 10 by default) rejects some
-  lookups, and a rejected lookup is treated as a miss. Run with `LOAD_CONNECTIONS=50` and the console's Realtime
-  monitor shows *Semaphore Rejected* climbing on `Cache-Hit` and *Threadpool Rejected* on the origin calls, and
-  `/origin/stats` shows pages and headers rendered dozens of times. Sizing those pools is part of operating an edge,
-  and a later chapter covers it.
+  [`resilience.properties`](../frontcache/conf/resilience.properties), a semaphore of 10 in a fresh install) rejects
+  some lookups, and a rejected lookup is treated as a miss. The shop's file raises it to 200 (chapter 23 says why);
+  set it back to 10 and run with `LOAD_CONNECTIONS=50`, and the console's Realtime monitor shows *Semaphore Rejected*
+  climbing on `Cache-Hit` and *Threadpool Rejected* on the origin calls, and `/origin/stats` shows pages and headers
+  rendered dozens of times. Sizing those pools is part of operating an edge.
 
 **Read more:** [value.md](https://github.com/eternita/frontcache/blob/main/docs/value.md), in particular
 [How to read these numbers honestly](https://github.com/eternita/frontcache/blob/main/docs/value.md#6-how-to-read-these-numbers-honestly).
