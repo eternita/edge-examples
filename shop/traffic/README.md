@@ -1,12 +1,13 @@
 # The traffic simulator
 
 [k6](https://k6.io) in the stock `grafana/k6` image, playing the clients the guard chapters
-([11-18](../tutorial/README.md#guard)) are about. It is the same for every origin language, because it only talks HTTP
-to the edge.
+([11-18](../tutorial/README.md#guard)) are about, and the flash sale of [chapter 23](../tutorial/23-flash-sale.md). It is
+the same for every origin language, because it only talks HTTP to the edge.
 
 ```bash
 docker compose --profile traffic run --rm traffic shoppers search-flood     # some actors
 docker compose --profile traffic run --rm traffic all                       # all of them
+docker compose --profile traffic run --rm traffic sale                      # all of them, a merchant, 40 shoppers
 DURATION=5m SHOPPERS=50 docker compose --profile traffic run --rm traffic shoppers
 ```
 
@@ -37,8 +38,18 @@ windows are fixed minutes, so a one-minute run usually touches two, and gets a l
 | `stuffer` | `203.0.113.14` | two sign-ins a second, a new name each | `login-flood` (14) |
 | `scanner` | `203.0.113.15` | asks for the edge by address, probes `/wp-login.php` and `/.env`, posts to `/admin/price`, reads `robots.txt` and fetches what it forbids | `ip-access` (11), `honeypot` (16), `admin-office` (17) |
 | `impostor` | `203.0.113.16` | two pages a second with Chrome's User-Agent and none of the `Sec-Fetch-*` headers Chrome sends | the `impostor` type and `impostor-limit` (15, 18) |
+| `merchant` | `192.168.10.5` | only in `sale`: marks every product of the `SALE` category down 20% through `/admin/price` when the run starts, and puts the list prices back when it ends | `admin-office` lets it through: the address is in `conf/admins.txt` (17, 23) |
 
-The addresses are from the documentation ranges of RFC 5737, so none of them belongs to anybody.
+The addresses are from the documentation ranges of RFC 5737, so none of them belongs to anybody. The merchant's is a
+private address, standing for the office.
+
+## The flash sale
+
+`sale` instead of actor names runs every actor at once, plus the merchant. The shoppers are 40 unless `SHOPPERS` says
+otherwise, and four times in five they open the sale category instead of a random one. The merchant reads the list
+prices from `data/products.json` (compose mounts `data/` read-only), so a sale price is always 20% off the list price
+however many sales ran before. After the table the run prints the sale's number: how many of the shoppers' pages that
+a cache can serve (home, categories, products) came from the edge's cache, by the page's own trace line.
 
 ## How an actor gets an address of its own
 
@@ -63,9 +74,10 @@ VIA=direct docker compose --profile traffic run --rm traffic shoppers search-flo
 | variable | default | |
 |---|---|---|
 | `DURATION` | `1m` | how long each actor runs (k6 durations: `30s`, `5m`) |
-| `SHOPPERS` | `10` | how many shoppers, each its own address (at most 250) |
+| `SHOPPERS` | `10`, `40` in a sale | how many shoppers, each its own address (at most 250) |
 | `VIA` | `cdn` | `direct`: the edge believes no `X-Forwarded-For` (above) |
-| `CHECK` | | set it, and each actor's answers are checked against its chapter: the shoppers and the crawler always served, the loud ones mostly refused, the scanner answered as each rule says. A miss exits non-zero. CI runs `DURATION=20s CHECK=1 ... all` after the suite |
+| `SALE` | `camping` | the category `sale` marks down: `tools`, `camping`, `lighting` or `workwear` |
+| `CHECK` | | set it, and each actor's answers are checked against its chapter: the shoppers and the crawler always served, the loud ones mostly refused, the scanner answered as each rule says; in a sale also every price change through, and most of the shoppers' pages from the cache. A miss exits non-zero. CI runs `DURATION=20s CHECK=1 ... all`, then `... sale`, after the suite |
 
 The actors are in [`actors.js`](actors.js), one function each. [`run.sh`](run.sh) turns the arguments into `ACTORS`.
 

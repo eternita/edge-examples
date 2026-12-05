@@ -39,15 +39,18 @@ EE 10 (`jakarta.servlet`), so it will not load on an older JVM or in a `javax.se
 
 `shop/` is **Edge Supply**: one store defined in `shop/SPEC.md`, an origin per language under `shop/origins/<lang>/`
 (`node` - the reference - `python`, `go`, `rust`, `php`, `java`; `SHOP_LANG` picks one), the published edge and console images, a Hurl suite, a k6 traffic simulator in
-`shop/traffic/`, and the tutorial in `shop/tutorial/` (chapters 0-18 so far, one `tests/edge/chapter-NN.hurl` each:
-0-10 caching, 11-18 the guard).
+`shop/traffic/`, and the tutorial in `shop/tutorial/` (chapters 0-23, one `tests/edge/chapter-NN.hurl` each:
+0-10 caching, 11-18 the guard, 19-23 operating it).
 
 ```bash
 cd shop && docker compose up -d --wait                  # store :8080 (edge), :8000 (origin), console 127.0.0.1:7080
 docker compose --profile tests run --rm tests           # tests/origin (the contract) + tests/edge (one per chapter)
 docker compose --profile load run --rm load             # oha against the edge; LOAD_URL=http://origin:8000/p/5 for the origin
 docker compose --profile traffic run --rm traffic all   # k6 actors for the guard chapters; DURATION=20s CHECK=1 asserts them
+docker compose --profile traffic run --rm traffic sale  # chapter 23: every actor, 40 shoppers, a merchant marking SALE down
 docker compose -f compose.yaml -f compose.filter.yaml up -d --wait   # the Java origin with Frontcache inside, no edge container
+docker compose --profile metrics --profile tls up -d --wait          # Prometheus :9090 + Grafana :3000 (20), nginx :8443 (21)
+docker compose -f compose.yaml -f compose.cluster.yaml up -d --wait  # a second edge on :8081 (22)
 ```
 
 - **Shared, never per language:** `templates/` (Mustache), `data/products.json`, `static/`, `frontcache/conf/`,
@@ -85,9 +88,24 @@ docker compose -f compose.yaml -f compose.filter.yaml up -d --wait   # the Java 
   `filter` Spring profile (`FilterMode.java`): `:9080` through `FrontCacheFilter`, `:8000` without it, on the edge's
   names and addresses, with `frontcache/conf` as its `FRONTCACHE_HOME/conf`. Chapter 9 is skipped there (a filter
   relays the app's own 5xx; see the comment in the file). **At the 2.15.0 bump** drop that skip and the Rust origin's
-  `title_case_headers(true)`: 2.15.0 fixes both core bugs behind them.
-- CI: `.github/workflows/shop.yml` runs the stack, the suite and then `traffic all` with `CHECK=1`, per origin
-  language.
+  `title_case_headers(true)`: 2.15.0 fixes both core bugs behind them. Also at that bump: chapter 23's `delay:` /
+  `pace:` rules (in its *Why*, as prose today) join `guard-rules.conf`, with a test in `chapter-23.hurl` and the
+  simulator's expectations moved to match (a delayed actor sends fewer requests).
+- **The operating chapters' services are opt-in.** `metrics` and `tls` are profiles (pure additions);
+  `compose.cluster.yaml` is an override file, because a second edge changes the origin's `EDGE_URLS` and the console's
+  `FC_NODES`. Chapters 20-22's tests need them, so the `tests` command (and `compose.filter.yaml`'s) leaves those three
+  files out; a new chapter that needs nothing extra must still match those globs. Keep the extra services' ports on
+  127.0.0.1 except nginx's 8443 and edge-2's 8081, which stand for public ones.
+- **Chapter 19 rewrites `frontcache/conf/guard-rules.conf`** through `set-config` (the bind mount) and puts it back
+  from what it read, dropping a `checkout-closed` line a failed run left. The edge leaves `*.backup-*` beside it, which
+  `.gitignore` covers. If `git diff frontcache/conf` shows that rule after a run, the run failed half-way.
+- **Frontcache 2.14.0 takes `X-Forwarded-Proto` as the scheme of its own request to the origin** (Jetty's forwarded
+  customizer marks the request secure, from any client, and `FrontCacheEngine.getOriginUrl` follows `isSecure()`), so
+  `shop/nginx/default.conf` sends no `X-Forwarded-Proto` and fixes the sign-in redirect with `proxy_redirect`.
+  `chapter-21.hurl` has a tripwire that fails once a release fixes it: then send the header, drop `proxy_redirect`,
+  and rewrite chapter 21's *Why*.
+- CI: `.github/workflows/shop.yml` runs the stack, the suite and then `traffic all` and `traffic sale` with `CHECK=1`,
+  per origin language, and an `operating` job runs everything (cluster, metrics, tls) on the Node origin.
 
 The front-door example has an executable check of its own (it needs Docker, so nothing runs it in CI):
 

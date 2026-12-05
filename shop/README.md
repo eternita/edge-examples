@@ -34,6 +34,10 @@ docker compose up -d --wait
 | http://localhost:8000 | the same store straight from the origin, plus its counters at `/origin/stats` |
 | http://localhost:7080 | the Frontcache console: realtime stats, cached keys, config (bound to 127.0.0.1) |
 
+Three more pieces are there for the operating chapters, and `up` leaves them out: `--profile metrics` adds Prometheus
+(:9090) and Grafana (:3000), `--profile tls` adds nginx terminating TLS on https://localhost:8443, and
+`compose.cluster.yaml` adds a second edge on :8081 (chapters 20-22).
+
 The first `up` builds the origin image from source: under a minute for Node, Python, Go and PHP, a few minutes for
 Rust and Java. `docker compose down -v` removes everything, including the edge's cache.
 
@@ -59,7 +63,8 @@ the stock line changes every 10 seconds.
 
 ## The tutorial
 
-[tutorial/](tutorial/README.md) is nineteen short chapters on this store, eleven on caching and eight on the guard.
+[tutorial/](tutorial/README.md) is twenty-four short chapters on this store: eleven on caching, eight on the guard and
+five on operating it.
 Each one is a scenario to try, a number to watch and an explanation, and each has a test in
 [tests/edge/](tests/edge/) that checks the chapter is still true.
 
@@ -84,6 +89,11 @@ Each one is a scenario to try, a number to watch and an explanation, and each ha
 | 16 | [A honeypot](tutorial/16-honeypot.md) | `honeypot#<address>` names the scraper, not the proxy; the origin is never asked |
 | 17 | [Admin by address](tutorial/17-admin-by-address.md) | `/admin/` from the internet: 403, 0 at the origin |
 | 18 | [Hand off to a challenge](tutorial/18-challenge.md) | no provider on this node, so the `else` answers, and says why |
+| 19 | [The console](tutorial/19-console.md) | a rule saved through `set-config`: refusing on the next request, no restart |
+| 20 | [Metrics and logs](tutorial/20-metrics-and-logs.md) | pages by visitor type on a Grafana board; the four logs and what each answers |
+| 21 | [A front door](tutorial/21-front-door.md) | the redirect's port: 9080 never, 8080 without the door, 8443 through it |
+| 22 | [Two edges](tutorial/22-two-edges.md) | one price change, two edges fresh, one render at each; a rate limit per node |
+| 23 | [Flash sale](tutorial/23-flash-sale.md) | every actor at once: no shopper refused, 93% of their pages from the cache |
 
 The fastest look is the trace headers the edge adds to every response (`front-cache.log-to-headers=true`), one line
 per fragment, saying whether it came `from-cache` or from the origin (`dynamic`), and the origin's counters, which
@@ -106,8 +116,9 @@ docker compose --profile traffic run --rm traffic all
 ```
 shop/
   SPEC.md              what an origin implements: routes, headers, sessions, counters, combining
-  compose.yaml         origin + edge + console; `tests`, `load` and `traffic` profiles; the `cdn` network
+  compose.yaml         origin + edge + console; `tests`, `load`, `traffic`, `metrics` and `tls` profiles; the `cdn` network
   compose.filter.yaml  on top of compose.yaml: the Java origin with Frontcache inside, instead of the edge
+  compose.cluster.yaml on top of compose.yaml: a second edge (chapter 22)
   .env.example         SHOP_LANG, FC_VERSION, ORIGIN_DELAY_MS, COMBINE, FC_API_KEY
   tutorial/            the chapters
   templates/           Mustache pages, fragments and partials, shared by every origin
@@ -115,7 +126,10 @@ shop/
   static/              CSS, a favicon, the render-stamp switch
   frontcache/conf/     the edge config, bind-mounted into the edge; the shop's changes are marked "Edge Supply"
   frontcache/fallbacks/  what the edge serves when the origin fails (conf/fallbacks.conf, chapter 9)
-  traffic/             the traffic simulator: k6 actors for the guard chapters
+  frontcache/edge-2/   the second edge's frontcache.id (compose.cluster.yaml)
+  metrics/             Prometheus's scrape config and the Grafana board (the metrics profile, chapter 20)
+  nginx/               the TLS front door's site and certificate script (the tls profile, chapter 21)
+  traffic/             the traffic simulator: k6 actors for the guard chapters and the flash sale
   origins/<lang>/      an origin per language: node (the reference), python, go, rust, php, java
   tests/origin/        the origin contract, against :8000 - an origin is done when it passes
   tests/edge/          one file per tutorial chapter, against the edge
@@ -138,7 +152,7 @@ Copy `.env.example` to `.env` to change anything. All five values are also `comp
 - `FC_API_KEY` must equal `front-cache.api-key` in `frontcache/conf/frontcache.properties`. It is `CHANGE_ME`, a
   placeholder: this stack is meant for a laptop, not for the internet.
 
-The simulator has settings of its own (`DURATION`, `SHOPPERS`, `VIA`, `CHECK`), given per run: see
+The simulator has settings of its own (`DURATION`, `SHOPPERS`, `VIA`, `SALE`, `CHECK`), given per run: see
 [traffic/README.md](traffic/README.md#settings).
 
 The `cdn` network has a fixed subnet, `10.250.80.0/24`, because the edge's config names its range
@@ -165,18 +179,20 @@ docker compose --profile tests run --rm tests --test edge/chapter-05.hurl   # on
 
 - `tests/origin/` is the contract of [SPEC.md](SPEC.md), sent straight to the origin: every route's headers,
   the combine envelope (order, echo, one query), sessions, the counters and the chaos switch.
-- `tests/edge/` holds one file per chapter, sent through the edge. Each one flushes the edge's cache when it needs
+- `tests/edge/` holds one file per chapter, sent through the edge. Chapters 20-22 need the services their chapter
+  starts, so the default run leaves them out; each file's header says how to run it. Each one flushes the edge's cache when it needs
   to, does what the chapter says and asserts the chapter's number. A guard chapter reaches the edge two ways:
   `{{edge}}`, as a client on the compose network, and `{{cdn}}`, from the CDN range the edge trusts, so the
   `X-Forwarded-For` it sends is believed (see [traffic/README.md](traffic/README.md#how-an-actor-gets-an-address-of-its-own)).
 
-CI runs the whole suite, then the simulator with `CHECK=1`, against every origin, and against the Java origin in
-filter mode (`compose.filter.yaml`). In filter mode chapter 9 is left out: Frontcache 2.14.0 in a filter relays the
+CI runs the whole suite, then the simulator with `CHECK=1` (`all`, then `sale`), against every origin, and against the
+Java origin in filter mode (`compose.filter.yaml`). A last job brings everything up at once on the Node origin
+(`compose.cluster.yaml`, the `metrics` and `tls` profiles) and runs every file, chapters 20-22 included. In filter mode chapter 9 is left out: Frontcache 2.14.0 in a filter relays the
 app's own 5xx to the visitor instead of serving the fallback, and the override file says so where it skips it.
 
 The edge files share one cache and one set of origin counters, so the suite runs one file at a time. The whole suite
-takes about a minute, most of it chapter 6 waiting for a 10-second TTL to run out and chapter 13 sending searches
-until it is refused. A rate limit's counter outlives a test file (the window is a minute), so a test that needs one
+takes about a minute, most of it chapter 6 waiting for a 10-second TTL to run out and chapters 13 and 22 sending
+searches until they are refused. A rate limit's counter outlives a test file (the window is a minute), so a test that needs one
 sends until it is refused, and a second run straight after the first still passes.
 
 The simulator checks itself too. `CHECK=1` asserts that each actor got what its chapter says, and exits non-zero
@@ -212,6 +228,7 @@ networks of `compose.yaml` give them, so natively run the other files: `origin/*
 ## Status
 
 Done: the spec, the shared templates and data, the edge config, the origins in Node, Python, Go, Rust, PHP and Java
-(the Java one in both topologies), the caching chapters 0-10, the traffic simulator and the guard chapters 11-18,
-all with their tests, which CI runs against every origin. Next come the operating chapters (19-23) and a browser
-"lab" on `:8090` that runs the whole demo with buttons instead of a terminal.
+(the Java one in both topologies), the caching chapters 0-10, the traffic simulator, the guard chapters 11-18 and the
+operating chapters 19-23, all with their tests, which CI runs against every origin. Chapter 23's `delay:` and `pace:`
+rules wait for Frontcache 2.15.0. Next comes a browser "lab" on `:8090` that runs the whole demo with buttons instead
+of a terminal.

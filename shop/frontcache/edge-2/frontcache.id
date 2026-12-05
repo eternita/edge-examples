@@ -1,0 +1,5 @@
+#Value in 'front-cache.id' is stored in "X-FrontCache-id" HTTP response header
+#The is used to determine which front cache processed request (e.g. forwarded by GEO Load Balancer e.g. route53 AWS)
+# default value is "auto-gen-..."
+# Edge Supply, chapter 22: the second edge of compose.cluster.yaml, mounted over conf/frontcache.id.
+front-cache.id=edge-supply-2

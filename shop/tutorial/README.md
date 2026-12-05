@@ -50,7 +50,24 @@ It prints what each actor got back. [`traffic/README.md`](../traffic/README.md) 
 | 17 | [Admin by address](17-admin-by-address.md) | `/admin/` from the internet: 403, 0 at the origin |
 | 18 | [Hand off to a challenge](18-challenge.md) | no provider on this node, so the `else` answers, and says why |
 
-The operating chapters (19-23: the console, metrics, a TLS front door, two edges, a flash sale) come next.
+## Operating it
+
+Running the edge rather than configuring it: watching it, measuring it, putting TLS and a second node in front, and
+a sale with everything at once. Three of these start services `up` leaves out, and their tests need them up:
+
+```bash
+docker compose --profile metrics up -d --wait                          # 20: Prometheus :9090, Grafana :3000
+docker compose --profile tls up -d --wait                              # 21: nginx on https://localhost:8443
+export COMPOSE_FILE=compose.yaml:compose.cluster.yaml; docker compose up -d --wait   # 22: a second edge on :8081
+```
+
+| # | chapter | the number |
+|---|---|---|
+| 19 | [The console](19-console.md) | a rule saved through `set-config`: refusing on the next request, no restart |
+| 20 | [Metrics and logs](20-metrics-and-logs.md) | pages by visitor type on a Grafana board; the four logs and what each answers |
+| 21 | [A front door](21-front-door.md) | the redirect's port: 9080 never, 8080 without the door, 8443 through it |
+| 22 | [Two edges](22-two-edges.md) | one price change, two edges fresh, one render at each; a rate limit per node |
+| 23 | [Flash sale](23-flash-sale.md) | every actor at once: no shopper refused, 93% of their pages from the cache |
 
 ## Before you start
 

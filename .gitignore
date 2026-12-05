@@ -14,4 +14,6 @@
 /shop/origins/*/.venv/
 /shop/origins/*/target/
 /shop/origins/*/vendor/
+# the edge's backups of a config file it rewrote (set-config, the console's Save: chapter 19)
+/shop/frontcache/conf/*.backup-*
 __pycache__/

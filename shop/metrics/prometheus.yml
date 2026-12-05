@@ -1,0 +1,27 @@
+# Edge Supply - Prometheus for the metrics profile (tutorial chapter 20).
+#
+# One job: every edge's /fc-metrics, which the edge serves because front-cache.metrics.export=prometheus
+# (frontcache/conf/frontcache.properties). It asks for the api key like the rest of the management
+# surface, so the scrape sends it.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: frontcache
+    metrics_path: /fc-metrics
+    authorization:
+      type: Bearer
+      # front-cache.api-key - a placeholder, and FC_API_KEY in .env must say the same
+      credentials: CHANGE_ME
+    # The edges by name. edge-2 exists only with compose.cluster.yaml (chapter 22): a name that does not
+    # resolve is no target, rather than one that is down, so the same file serves one edge and two.
+    dns_sd_configs:
+      - names: [edge, edge-2]
+        type: A
+        port: 9080
+        refresh_interval: 10s
+    relabel_configs:
+      # instance="edge" rather than an address that changes with every `up`
+      - source_labels: [__meta_dns_name]
+        target_label: instance

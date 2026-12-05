@@ -3,6 +3,7 @@
 //
 //   docker compose --profile traffic run --rm traffic shoppers search-flood
 //   DURATION=5m docker compose --profile traffic run --rm traffic all
+//   docker compose --profile traffic run --rm traffic sale      # chapter 23: all of them, and a merchant
 //
 // THE ADDRESSES. The simulator stands for a CDN in front of the store: it reaches the edge from the
 // cdn network of compose.yaml and writes each visitor's address in X-Forwarded-For, the way a CDN
@@ -14,8 +15,9 @@
 // 198.51.100.0/24 the shoppers, 192.0.2.0/24 the crawler, 203.0.113.0/24 the ones the rules are for.
 //
 // Environment (compose.yaml passes them through): ACTORS (set by run.sh from the arguments),
-// VIA (cdn | direct), DURATION (1m), SHOPPERS (10), CHECK (set: assert each actor's expected outcome,
-// and exit non-zero when one is off - what CI runs).
+// VIA (cdn | direct), DURATION (1m), SHOPPERS (10; 40 for the sale), SALE (camping: the category the
+// flash sale marks down), CHECK (set: assert each actor's expected outcome, and exit non-zero when one
+// is off - what CI runs).
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { parseHTML } from 'k6/html';
@@ -28,10 +30,24 @@ const BASE = VIA === 'direct' ? 'http://edge-direct:9080' : 'http://edge-cdn:908
 // The edge's own address on the cdn network: what a scanner asks for instead of the store's name.
 const EDGE_ADDRESS = '10.250.80.2:9080';
 const DURATION = __ENV.DURATION || '1m';
-const SHOPPERS = Math.max(1, Math.min(250, Number(__ENV.SHOPPERS || 10)));
 const CHECK = !!__ENV.CHECK;
 
 const CATEGORIES = ['tools', 'camping', 'lighting', 'workwear'];
+
+// The flash sale (chapter 23): `sale` instead of actor names runs every actor at once, plus the merchant,
+// who marks one category down at the start and puts the prices back at the end, and the shoppers crowd
+// that category. There are more of them, too.
+const requested = (__ENV.ACTORS || 'all').split(/[\s,]+/).filter(Boolean);
+const SALE_ON = requested.includes('sale');
+const SALE = (__ENV.SALE || 'camping').toLowerCase();
+if (!CATEGORIES.includes(SALE)) throw new Error(`SALE is a category - ${CATEGORIES.join(', ')} - not '${SALE}'`);
+const SHOPPERS = Math.max(1, Math.min(250, Number(__ENV.SHOPPERS || (SALE_ON ? 40 : 10))));
+// The catalogue (compose.yaml mounts data/), for the merchant: which products are in the sale, and their
+// list prices, so a sale price is always 20% off the list price however many sales ran before it.
+const SALE_ITEMS = SALE_ON
+  ? JSON.parse(open('/data/products.json')).products.filter((p) => p.category === SALE)
+    .map((p) => ({ id: p.id, list: p.price, sale: (Math.round(Number(p.price) * 80) / 100).toFixed(2) }))
+  : [];
 const WORDS = ['ridge', 'summit', 'light', 'bag', 'camp', 'hammer', 'wrench', 'saw', 'knife', 'tent', 'stove', 'filter', 'pole', 'work'];
 
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36';
@@ -92,12 +108,21 @@ const ACTORS = {
     chapter: '15, 18',
     scenario: { executor: 'constant-arrival-rate', rate: 2, timeUnit: '1s', duration: DURATION, preAllocatedVUs: 4, maxVUs: 10 },
   },
+  // Only in the sale: an address in conf/admins.txt (the office), so /admin/ lets it through (chapter 17).
+  merchant: {
+    address: '192.168.10.5',
+    what: `marks ${SALE} down 20% when the sale opens (one price change, one invalidation, per product), and back at the end`,
+    chapter: '5, 17, 23',
+    scenario: { executor: 'shared-iterations', vus: 1, iterations: 1, maxDuration: DURATION },
+  },
 };
+const CROWD = Object.keys(ACTORS).filter((a) => a !== 'merchant');
 
-const requested = (__ENV.ACTORS || 'all').split(/[\s,]+/).filter(Boolean);
-const selected = requested.includes('all') ? Object.keys(ACTORS) : requested;
+const selected = SALE_ON ? Object.keys(ACTORS) : requested.includes('all') ? CROWD : requested;
 for (const a of selected) {
-  if (!ACTORS[a]) throw new Error(`no actor '${a}': choose from ${Object.keys(ACTORS).join(', ')}, or all`);
+  if (!ACTORS[a] || (a === 'merchant' && !SALE_ON)) {
+    throw new Error(`no actor '${a}': choose from ${CROWD.join(', ')}, or all, or sale`);
+  }
 }
 
 // ---- what each actor got back: one counter per actor and class, for the summary table -----------
@@ -139,6 +164,10 @@ if (CHECK) {
   if (selected.includes('stuffer')) thresholds['refused{scenario:stuffer}'] = ['rate>0.5'];
   if (selected.includes('impostor')) thresholds['refused{scenario:impostor}'] = ['rate>0.3'];
 }
+// The sale's number, printed whether CHECK is set or not: how many of the shoppers' pages the edge
+// served without asking the origin for the page itself (trace line 0 says from-cache).
+const fromCache = new Rate('from_cache');
+if (SALE_ON && CHECK) thresholds['from_cache{scenario:shoppers}'] = ['rate>0.6'];
 
 export const options = { scenarios, thresholds };
 
@@ -187,12 +216,15 @@ export function shoppers() {
   const get = (path) => {
     const res = visit('shoppers', 'GET', path, { headers });
     served(res);
+    // the pages a cache can serve: home, categories, products (search, the cart and sign-in never are)
+    const trace = res.headers['X-Frontcache-Trace-Request.0'];
+    if (SALE_ON && res.status === 200 && trace && /^\/(c\/|p\/|$)/.test(path)) fromCache.add(trace.includes(' from-cache '));
     return res;
   };
 
   get('/');
   think(1, 3);
-  const category = get(`/c/${pick(CATEGORIES)}`);
+  const category = get(`/c/${SALE_ON && Math.random() < 0.8 ? SALE : pick(CATEGORIES)}`);
   think(1, 3);
   const products = links(category).filter((p) => /^\/p\/\d+$/.test(p));
   const product = products.length ? pick(products) : `/p/${1 + Math.floor(Math.random() * 96)}`;
@@ -318,6 +350,31 @@ export function impostor() {
   refused.add(res.status === 429);
 }
 
+// ---- merchant: the flash sale opens --------------------------------------------------------------
+// One price change per product of the sale category, through the edge like any request. /admin/price
+// changes the price and asks every edge to invalidate product-<id>, so the product page, its card in
+// every grid and its spec table are re-rendered once, on their next view, and nothing else is.
+function markDown(price) {
+  const headers = withAddress(ACTORS.merchant.address, { 'User-Agent': 'edge-supply-backoffice/1.0' });
+  for (const item of SALE_ITEMS) {
+    const res = record('merchant', http.post(`${BASE}/admin/price`, { id: String(item.id), price: price(item) },
+      { headers, redirects: 0, tags: { name: '/admin/price' } }));
+    check(res, {
+      'the merchant changes a price': (r) => r.status === 200,
+      'every edge drops the old one': (r) => r.status === 200 && r.json('edges').every((e) => e.ok),
+    });
+  }
+}
+
+export function merchant() {
+  markDown((item) => item.sale);
+}
+
+// The sale ends with the run: the list prices come back, the same way.
+export function teardown() {
+  if (SALE_ON) markDown((item) => item.list);
+}
+
 // ---- the summary: what each actor got back -------------------------------------------------------
 export function handleSummary(data) {
   const count = (a, c) => {
@@ -340,6 +397,12 @@ export function handleSummary(data) {
   }
   lines.push('');
   for (const a of selected) lines.push(`  ${pad(a, 14)}${ACTORS[a].what}`);
+  if (SALE_ON && data.metrics.from_cache) {
+    const m = data.metrics.from_cache.values;
+    lines.push('');
+    lines.push(`The sale on ${SALE}: ${m.passes} of the shoppers' ${m.passes + m.fails} pages came from the edge's cache`
+      + ` (${(m.rate * 100).toFixed(1)}%); the rest were rendered by the origin.`);
+  }
 
   if (CHECK) {
     lines.push('');
