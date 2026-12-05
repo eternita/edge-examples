@@ -44,15 +44,15 @@ jobs:
         run: docker compose down -v
 
   # The operating chapters (19-23) with everything they need up at once: a second edge (compose.cluster.yaml),
-  # Prometheus and Grafana (metrics), nginx terminating TLS (tls). The default suite leaves chapters 20-22 out;
-  # this job runs every file, on the reference origin.
+  # Prometheus and Grafana (metrics), nginx terminating TLS (tls), and the lab (lab). The default suite leaves
+  # chapters 20-22 and tests/lab out; this job runs every file, on the reference origin.
   operating:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       SHOP_LANG: node
       COMPOSE_FILE: compose.yaml:compose.cluster.yaml
-      COMPOSE_PROFILES: metrics,tls
+      COMPOSE_PROFILES: metrics,tls,lab
     defaults:
       run:
         working-directory: shop
@@ -63,7 +63,7 @@ jobs:
       - name: Run every file of the suite
         run: >-
           docker compose --profile tests run --rm tests
-          --test --jobs 1 --glob clean-start.hurl --glob 'origin/*.hurl' --glob 'edge/*.hurl'
+          --test --jobs 1 --glob clean-start.hurl --glob 'origin/*.hurl' --glob 'edge/*.hurl' --glob 'lab/*.hurl'
       - name: Run the flash sale against two edges
         run: docker compose --profile traffic run --rm -e DURATION=20s -e CHECK=1 traffic sale
       - name: The config is as it was (chapter 19 rewrites guard-rules.conf and puts it back)

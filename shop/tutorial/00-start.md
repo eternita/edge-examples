@@ -61,6 +61,13 @@ markers one at a time.
 The edge's config is [`frontcache/conf/`](../frontcache/conf/): the files a fresh Frontcache install ships, with
 every change for this store marked `Edge Supply`. `git diff` there shows what you or the console changed.
 
+**Rather click than type?** The chapters' scenarios are buttons too, in [the lab](../lab/README.md), a page on
+http://localhost:8090 with the numbers graphed beside them. It is made for a screen-share; the chapters still say why.
+
+```bash
+docker compose --profile lab up -d --wait
+```
+
 **Read more:** [concept.md](https://github.com/eternita/frontcache/blob/main/docs/concept.md) - what Frontcache is, in
 one page.
 

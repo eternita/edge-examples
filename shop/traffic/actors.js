@@ -17,7 +17,8 @@
 // Environment (compose.yaml passes them through): ACTORS (set by run.sh from the arguments),
 // VIA (cdn | direct), DURATION (1m), SHOPPERS (10; 40 for the sale), SALE (camping: the category the
 // flash sale marks down), CHECK (set: assert each actor's expected outcome, and exit non-zero when one
-// is off - what CI runs).
+// is off - what CI runs), LAB (set by the lab, ../lab, which runs one actor per process until its Stop
+// button interrupts it: the summary then says how long it actually ran).
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { parseHTML } from 'k6/html';
@@ -31,6 +32,7 @@ const BASE = VIA === 'direct' ? 'http://edge-direct:9080' : 'http://edge-cdn:908
 const EDGE_ADDRESS = '10.250.80.2:9080';
 const DURATION = __ENV.DURATION || '1m';
 const CHECK = !!__ENV.CHECK;
+const LAB = !!__ENV.LAB;
 
 const CATEGORIES = ['tools', 'camping', 'lighting', 'workwear'];
 
@@ -384,11 +386,12 @@ export function handleSummary(data) {
   const pad = (s, n) => String(s).padEnd(n);
   const num = (s, n) => String(s).padStart(n);
   const lines = [];
+  const ran = LAB ? `${Math.round(data.state.testRunDurationMs / 1000)}s` : DURATION;
   lines.push('');
   lines.push(VIA === 'direct'
-    ? `Edge Supply traffic, ${DURATION} over the compose network (VIA=direct): the edge believed no X-Forwarded-For,`
+    ? `Edge Supply traffic, ${ran} over the compose network (VIA=direct): the edge believed no X-Forwarded-For,`
       + '\nso every actor below was one client to it - the simulator\'s own address.'
-    : `Edge Supply traffic, ${DURATION} through the CDN: the edge believed each actor's own address.`);
+    : `Edge Supply traffic, ${ran} through the CDN: the edge believed each actor's own address.`);
   lines.push('');
   lines.push(`${pad('actor', 14)}${pad('address', 22)}${num('requests', 9)}${CLASSES.map((c) => num(c, 7)).join('')}  chapter`);
   for (const a of selected) {

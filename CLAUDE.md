@@ -39,8 +39,8 @@ EE 10 (`jakarta.servlet`), so it will not load on an older JVM or in a `javax.se
 
 `shop/` is **Edge Supply**: one store defined in `shop/SPEC.md`, an origin per language under `shop/origins/<lang>/`
 (`node` - the reference - `python`, `go`, `rust`, `php`, `java`; `SHOP_LANG` picks one), the published edge and console images, a Hurl suite, a k6 traffic simulator in
-`shop/traffic/`, and the tutorial in `shop/tutorial/` (chapters 0-23, one `tests/edge/chapter-NN.hurl` each:
-0-10 caching, 11-18 the guard, 19-23 operating it).
+`shop/traffic/`, the tutorial in `shop/tutorial/` (chapters 0-23, one `tests/edge/chapter-NN.hurl` each:
+0-10 caching, 11-18 the guard, 19-23 operating it), and the lab in `shop/lab/` (the demo in a browser, `tests/lab/`).
 
 ```bash
 cd shop && docker compose up -d --wait                  # store :8080 (edge), :8000 (origin), console 127.0.0.1:7080
@@ -51,6 +51,8 @@ docker compose --profile traffic run --rm traffic sale  # chapter 23: every acto
 docker compose -f compose.yaml -f compose.filter.yaml up -d --wait   # the Java origin with Frontcache inside, no edge container
 docker compose --profile metrics --profile tls up -d --wait          # Prometheus :9090 + Grafana :3000 (20), nginx :8443 (21)
 docker compose -f compose.yaml -f compose.cluster.yaml up -d --wait  # a second edge on :8081 (22)
+docker compose --profile lab up -d --wait                            # the lab, 127.0.0.1:8090
+docker compose --profile lab --profile tests run --rm tests --test lab/lab.hurl
 ```
 
 - **Shared, never per language:** `templates/` (Mustache), `data/products.json`, `static/`, `frontcache/conf/`,
@@ -95,7 +97,7 @@ docker compose -f compose.yaml -f compose.cluster.yaml up -d --wait  # a second 
   `compose.cluster.yaml` is an override file, because a second edge changes the origin's `EDGE_URLS` and the console's
   `FC_NODES`. Chapters 20-22's tests need them, so the `tests` command (and `compose.filter.yaml`'s) leaves those three
   files out; a new chapter that needs nothing extra must still match those globs. Keep the extra services' ports on
-  127.0.0.1 except nginx's 8443 and edge-2's 8081, which stand for public ones.
+  127.0.0.1 (the lab's 8090 too) except nginx's 8443 and edge-2's 8081, which stand for public ones.
 - **Chapter 19 rewrites `frontcache/conf/guard-rules.conf`** through `set-config` (the bind mount) and puts it back
   from what it read, dropping a `checkout-closed` line a failed run left. The edge leaves `*.backup-*` beside it, which
   `.gitignore` covers. If `git diff frontcache/conf` shows that rule after a run, the run failed half-way.
@@ -104,8 +106,16 @@ docker compose -f compose.yaml -f compose.cluster.yaml up -d --wait  # a second 
   `shop/nginx/default.conf` sends no `X-Forwarded-Proto` and fixes the sign-in redirect with `proxy_redirect`.
   `chapter-21.hurl` has a tripwire that fails once a release fixes it: then send the header, drop `proxy_redirect`,
   and rewrite chapter 21's *Why*.
+- **The lab adds no behaviour.** `shop/lab/` (plain Node, no dependencies, a static page) only makes requests a chapter
+  already makes; a new behaviour goes into a chapter and its test first, then a button. It sends to the edge over
+  the compose network with `node:http`, never `fetch()` (which adds `Sec-Fetch-Mode` and `Accept-Language`, the
+  headers chapter 15 classifies by). Its actors are `traffic/actors.js` (mounted) run by the k6 binary its image
+  copies from the `traffic` service's image - **the `K6_IMAGE` in `lab/Dockerfile` moves with that image** - one
+  process per actor, stopped with SIGINT: k6 2.x has no `externally-controlled` executor and cannot pause a running
+  scenario. It never gets the Docker socket. `tests/lab/` checks each panel against its chapter; like chapters 20-22
+  it is out of the `tests` command's globs and runs in CI's `operating` job.
 - CI: `.github/workflows/shop.yml` runs the stack, the suite and then `traffic all` and `traffic sale` with `CHECK=1`,
-  per origin language, and an `operating` job runs everything (cluster, metrics, tls) on the Node origin.
+  per origin language, and an `operating` job runs everything (cluster, metrics, tls, lab) on the Node origin.
 
 The front-door example has an executable check of its own (it needs Docker, so nothing runs it in CI):
 

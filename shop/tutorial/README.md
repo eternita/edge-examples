@@ -106,3 +106,7 @@ docker compose exec edge tail /opt/frontcache-server/FRONTCACHE_HOME/logs/frontc
 ```
 
 To run one chapter's test: `docker compose --profile tests run --rm tests --test edge/chapter-06.hurl`.
+
+**The lab** ([`lab/`](../lab/README.md), `docker compose --profile lab up -d --wait`, then http://localhost:8090) has a
+button for most chapters' requests, the simulator's actors included, and graphs the numbers they end on. It makes no
+request a chapter does not, so it is a way to show the tutorial, not a second one.

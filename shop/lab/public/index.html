@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge Supply lab</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header class="bar">
+  <span class="logo">Edge Supply</span><span class="tag">lab</span>
+  <nav>
+    <a href="http://localhost:8080/" target="_blank" rel="noopener">the store <small>:8080</small></a>
+    <a href="http://localhost:8000/origin/stats" target="_blank" rel="noopener">the origin <small>:8000</small></a>
+    <a href="http://localhost:7080/" target="_blank" rel="noopener">the console <small>:7080</small></a>
+    <a href="https://github.com/eternita/edge-examples/tree/main/shop/tutorial" target="_blank" rel="noopener">the tutorial</a>
+  </nav>
+  <span id="conn" class="conn" role="status"></span>
+</header>
+
+<main class="lab">
+<div class="col">
+
+  <section class="panel" id="request" aria-labelledby="request-h">
+    <h2 id="request-h">Request <span class="ch" data-chapters="1,2,3,4,12,15"></span></h2>
+    <p class="lede">One request through the edge, as whoever you pick. Each line of the answer is a fragment: from the
+      edge's cache, or rendered by the origin just now.</p>
+    <form id="req-form" class="row" autocomplete="off">
+      <select id="req-method" aria-label="method"><option>GET</option><option>POST</option></select>
+      <input id="req-path" class="grow mono" value="/p/5" list="req-paths" spellcheck="false" aria-label="path">
+      <select id="req-as" aria-label="who sends it">
+        <option value="browser">as a browser</option>
+        <option value="googlebot">as Googlebot</option>
+        <option value="impostor">as an impostor (Chrome, no Sec-Fetch-*)</option>
+        <option value="script">as a script (curl)</option>
+      </select>
+      <button class="primary">Send</button>
+    </form>
+    <input id="req-form-body" class="mono wide" placeholder="form body, e.g. id=25&amp;return=/cart" spellcheck="false" hidden aria-label="form body">
+    <datalist id="req-paths">
+      <option value="/"><option value="/c/tools"><option value="/c/camping"><option value="/p/5"><option value="/p/49">
+      <option value="/cart"><option value="/account"><option value="/search?q=tent"><option value="/robots.txt">
+      <option value="/no-crawl/"><option value="/wp-login.php">
+    </datalist>
+    <div class="row small">
+      <label class="check"><input type="checkbox" id="signed-in"> signed in as</label>
+      <input id="shopper" value="Sam" size="8" aria-label="the shopper's name">
+      <span class="sep"></span>
+      <span class="muted">try</span>
+      <button type="button" class="chip" data-try="GET /">/</button>
+      <button type="button" class="chip" data-try="GET /c/tools">/c/tools</button>
+      <button type="button" class="chip" data-try="GET /p/5">/p/5</button>
+      <button type="button" class="chip" data-try="GET /cart">/cart</button>
+      <button type="button" class="chip" data-try="GET /account">/account</button>
+      <button type="button" class="chip" data-try="GET /search?q=tent">/search</button>
+      <button type="button" class="chip" data-try="POST /cart/add|id=25&amp;return=/">add to cart</button>
+    </div>
+    <ol id="req-history" class="history" aria-label="requests sent"></ol>
+    <div id="req-result" class="result" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="invalidate" aria-labelledby="invalidate-h">
+    <h2 id="invalidate-h">Invalidate <span class="ch" data-chapters="5"></span></h2>
+    <p class="lede">Change a price through <code>/admin/price</code>. The origin asks the edge to drop the product's tag,
+      and the pages that show it are asked for again: only that product's fragments come back fresh.</p>
+    <form id="price-form" class="row" autocomplete="off">
+      <select id="price-product" class="grow" aria-label="product"></select>
+      <label class="small">$ <input id="price-value" size="8" class="mono" aria-label="new price"></label>
+      <button class="primary">Change the price</button>
+      <button type="button" id="price-back">List price</button>
+    </form>
+    <div id="price-result" class="result" aria-live="polite"></div>
+  </section>
+
+</div>
+<div class="col">
+
+  <section class="panel" id="numbers" aria-labelledby="numbers-h">
+    <h2 id="numbers-h">Numbers <span class="ch">every chapter's</span></h2>
+    <div class="row small">
+      <button type="button" id="empty-cache">Empty the edge's cache</button>
+      <button type="button" id="zero-stats">Zero the origin's counters</button>
+      <span class="muted" id="since"></span>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <figure class="chart" id="chart-rps"></figure>
+    <figure class="chart" id="chart-hit"></figure>
+    <figure class="chart" id="chart-guard"></figure>
+    <div class="tables">
+      <div><table id="routes" class="data"><caption>At the origin, since its counters were zeroed</caption></table></div>
+      <div><table id="rules" class="data"><caption>Guard rules that answered, since the edge started</caption></table></div>
+    </div>
+  </section>
+
+  <section class="panel" id="origin" aria-labelledby="origin-h">
+    <h2 id="origin-h">Origin <span class="ch" data-chapters="6,9"></span></h2>
+    <p class="lede">Make the origin slow, fail, or stop answering, and watch the edge keep serving what it has.</p>
+    <div class="row">
+      <div class="seg" id="chaos-modes" role="group" aria-label="the origin's chaos mode">
+        <button type="button" data-mode="ok">ok</button>
+        <button type="button" data-mode="slow">slow</button>
+        <button type="button" data-mode="error">error</button>
+        <button type="button" data-mode="down">down</button>
+      </div>
+      <label class="small">slow by <input id="chaos-ms" value="3000" size="5" class="mono"> ms</label>
+      <label class="small">only under <input id="chaos-path" value="/" size="16" class="mono" spellcheck="false"></label>
+    </div>
+    <p id="chaos-state" class="small"></p>
+    <p id="breakers" class="small"></p>
+  </section>
+
+  <section class="panel" id="actors" aria-labelledby="actors-h">
+    <h2 id="actors-h">Actors <span class="ch" data-chapters="11,12,13,14,15,16,17,18,23"></span></h2>
+    <p class="lede">The traffic simulator's clients, each from an address of its own. Start one and watch the guard
+      answer it in Numbers.</p>
+    <div class="row small">
+      <label>reach the edge
+        <select id="via">
+          <option value="cdn">through the CDN: the edge believes each one's address</option>
+          <option value="direct">directly: the edge trusts no proxy, so all are one address (chapter 13)</option>
+        </select>
+      </label>
+    </div>
+    <div class="scroll">
+      <table id="actors-table" class="data actors"></table>
+    </div>
+    <div class="row sale">
+      <strong>Flash sale</strong> <span class="ch" data-chapters="23"></span>
+      <label class="small">on <select id="sale-cat"></select></label>
+      <button type="button" id="sale-btn" class="primary">Start the sale</button>
+      <span id="sale-info" class="small muted"></span>
+    </div>
+    <div id="actor-last"></div>
+  </section>
+
+</div>
+</main>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="lab.js"></script>
+</body>
+</html>

@@ -80,6 +80,7 @@ VIA=direct docker compose --profile traffic run --rm traffic shoppers search-flo
 | `CHECK` | | set it, and each actor's answers are checked against its chapter: the shoppers and the crawler always served, the loud ones mostly refused, the scanner answered as each rule says; in a sale also every price change through, and most of the shoppers' pages from the cache. A miss exits non-zero. CI runs `DURATION=20s CHECK=1 ... all`, then `... sale`, after the suite |
 
 The actors are in [`actors.js`](actors.js), one function each. [`run.sh`](run.sh) turns the arguments into `ACTORS`.
+[The lab](../lab/README.md) runs the same script from a browser: a button per actor, and one for the sale.
 
 Two things the simulator does that a real client would not have to:
 

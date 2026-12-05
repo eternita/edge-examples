@@ -38,6 +38,15 @@ Three more pieces are there for the operating chapters, and `up` leaves them out
 (:9090) and Grafana (:3000), `--profile tls` adds nginx terminating TLS on https://localhost:8443, and
 `compose.cluster.yaml` adds a second edge on :8081 (chapters 20-22).
 
+**The demo in a browser.** `--profile lab` adds [the lab](lab/README.md) on http://localhost:8090: one page that sends
+requests through the edge as a browser, a crawler or an impostor, switches the origin's chaos, changes a price, starts
+and stops the simulator's actors, and graphs the numbers the chapters end on. It runs the demo in a screen-share with no
+terminal:
+
+```bash
+docker compose --profile lab up -d --wait
+```
+
 The first `up` builds the origin image from source: under a minute for Node, Python, Go and PHP, a few minutes for
 Rust and Java. `docker compose down -v` removes everything, including the edge's cache.
 
@@ -111,12 +120,14 @@ an address of its own, which prints what each one got back:
 docker compose --profile traffic run --rm traffic all
 ```
 
+Every chapter's scenario is also a button in [the lab](lab/README.md), with the chapter's number graphed beside it.
+
 ## Layout
 
 ```
 shop/
   SPEC.md              what an origin implements: routes, headers, sessions, counters, combining
-  compose.yaml         origin + edge + console; `tests`, `load`, `traffic`, `metrics` and `tls` profiles; the `cdn` network
+  compose.yaml         origin + edge + console; `tests`, `load`, `traffic`, `metrics`, `tls` and `lab` profiles; the `cdn` network
   compose.filter.yaml  on top of compose.yaml: the Java origin with Frontcache inside, instead of the edge
   compose.cluster.yaml on top of compose.yaml: a second edge (chapter 22)
   .env.example         SHOP_LANG, FC_VERSION, ORIGIN_DELAY_MS, COMBINE, FC_API_KEY
@@ -130,9 +141,11 @@ shop/
   metrics/             Prometheus's scrape config and the Grafana board (the metrics profile, chapter 20)
   nginx/               the TLS front door's site and certificate script (the tls profile, chapter 21)
   traffic/             the traffic simulator: k6 actors for the guard chapters and the flash sale
+  lab/                 the demo in a browser (the lab profile): a page of buttons over the chapters' requests
   origins/<lang>/      an origin per language: node (the reference), python, go, rust, php, java
   tests/origin/        the origin contract, against :8000 - an origin is done when it passes
   tests/edge/          one file per tutorial chapter, against the edge
+  tests/lab/           the lab's panels, each against what its chapter asserts
   tests/clean-start.hurl  run first: chaos off, circuit breakers closed
 ```
 
@@ -184,10 +197,12 @@ docker compose --profile tests run --rm tests --test edge/chapter-05.hurl   # on
   to, does what the chapter says and asserts the chapter's number. A guard chapter reaches the edge two ways:
   `{{edge}}`, as a client on the compose network, and `{{cdn}}`, from the CDN range the edge trusts, so the
   `X-Forwarded-For` it sends is believed (see [traffic/README.md](traffic/README.md#how-an-actor-gets-an-address-of-its-own)).
+- `tests/lab/` drives [the lab](lab/README.md)'s buttons and checks that each panel shows what its chapter asserts.
+  It needs the `lab` profile up, so the default run leaves it out too.
 
 CI runs the whole suite, then the simulator with `CHECK=1` (`all`, then `sale`), against every origin, and against the
 Java origin in filter mode (`compose.filter.yaml`). A last job brings everything up at once on the Node origin
-(`compose.cluster.yaml`, the `metrics` and `tls` profiles) and runs every file, chapters 20-22 included. In filter mode chapter 9 is left out: Frontcache 2.14.0 in a filter relays the
+(`compose.cluster.yaml`, the `metrics`, `tls` and `lab` profiles) and runs every file, chapters 20-22 and the lab included. In filter mode chapter 9 is left out: Frontcache 2.14.0 in a filter relays the
 app's own 5xx to the visitor instead of serving the fallback, and the override file says so where it skips it.
 
 The edge files share one cache and one set of origin counters, so the suite runs one file at a time. The whole suite

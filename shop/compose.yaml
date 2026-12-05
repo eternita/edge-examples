@@ -6,6 +6,7 @@
 #   docker compose --profile traffic run --rm traffic all    (the guard chapters, 11-18)
 #   docker compose --profile metrics up -d --wait            (Prometheus and Grafana, chapter 20)
 #   docker compose --profile tls up -d --wait                (nginx terminating TLS on :8443, chapter 21)
+#   docker compose --profile lab up -d --wait                (the demo in a browser, :8090: lab/README.md)
 #
 #   browser ──▶ edge :8080 ──▶ origin :8000      (the edge is Frontcache, the origin is the shop)
 #                  ▲     ▲
@@ -97,10 +98,12 @@ services:
       HURL_VARIABLE_front_door: "https://nginx:443"
       HURL_VARIABLE_edge2: "http://edge-2-direct:9080"
       HURL_VARIABLE_cdn2: "http://edge-2-cdn:9080"
+      HURL_VARIABLE_lab: "http://lab:8090"
     # One file at a time: the edge files share one cache and one origin's counters.
     # Run a subset with: docker compose --profile tests run --rm tests --test edge/chapter-05.hurl
     # Chapters 20-22 need services `up` does not start (the metrics and tls profiles, compose.cluster.yaml),
-    # so they are left out here; each says how to run it, and CI runs them with everything up.
+    # and lab/ the lab profile, so they are left out here; each says how to run it, and CI runs them with
+    # everything up.
     command: ["--test", "--jobs", "1", "--glob", "clean-start.hurl", "--glob", "origin/*.hurl",
               "--glob", "edge/chapter-0*.hurl", "--glob", "edge/chapter-1*.hurl", "--glob", "edge/chapter-2[3-9].hurl"]
     depends_on:
@@ -222,6 +225,35 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    depends_on:
+      edge:
+        condition: service_healthy
+
+  # ---- the lab --------------------------------------------------------------------------------------
+
+  # The tutorial's demo in a browser, for a screen-share with no terminal (lab/README.md): requests through
+  # the edge as a browser, a crawler or an impostor; the origin's chaos switch; a price change and the
+  # fragments it refreshed; the simulator's actors, started and stopped by a button; and the numbers.
+  # It only talks HTTP, so it is the same whatever SHOP_LANG is, and it gets no Docker socket: each actor is
+  # traffic/actors.js run by the k6 binary in its image, a process of its own. On 127.0.0.1 only, like the
+  # console: it can break the origin on purpose.
+  #   docker compose --profile lab up -d --wait        then open http://localhost:8090
+  lab:
+    profiles: ["lab"]
+    build:
+      context: lab
+    image: edge-supply-lab
+    ports:
+      - "127.0.0.1:8090:8090"
+    # on the cdn network too, as the traffic service is: the actors reach the edge through the "CDN"
+    networks: [default, cdn]
+    environment:
+      FC_API_KEY: "${FC_API_KEY:-CHANGE_ME}"
+    volumes:
+      - ./traffic:/traffic:ro
+      - ./data:/data:ro
+    # a stop ends every running actor as its Stop button does, so a flash sale puts its prices back first
+    stop_grace_period: 20s
     depends_on:
       edge:
         condition: service_healthy
