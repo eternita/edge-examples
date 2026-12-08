@@ -92,7 +92,7 @@ Re-run the script after changing the origin or the paths; it rewrites the whole 
 
 [`render-nginx-site.sh`](render-nginx-site.sh) writes the site config to stdout from env vars.
 It is one file, used by both shapes, so there is exactly one place where the front door is
-defined. Five things in it are load-bearing, and each is a specific failure if you drop it:
+defined. Six things in it are load-bearing, and each is a specific failure if you drop it:
 
 | Directive | Why | If missing |
 | --- | --- | --- |
@@ -100,6 +100,7 @@ defined. Five things in it are load-bearing, and each is a specific failure if y
 | `gzip_proxied any` | nginx does **not** compress proxied responses by default, and Frontcache serves plaintext (its HTTP client only decodes gzip, so it cannot emit brotli) | nothing on the site is compressed |
 | `ignore_invalid_headers off` | defense in depth for legacy dotted `x.frontcache.*` header names | such headers are silently dropped before Frontcache sees them |
 | `X-Forwarded-*` on every proxy pass | Frontcache honours them for redirect rewriting and the management-port check | redirects and the management API misbehave behind the proxy |
+| `proxy_buffer_size 64k` / `proxy_buffers` on `location /` | with a trace on (`x-frontcache-trace`, or `front-cache.log-to-headers`) a page carries one `x-frontcache-trace-request.*` header per include - ~6 KB for 40 - and nginx's default buffer is one page (4k) | a page with many includes answers `502` ("upstream sent too big header") while the trace is on |
 | `resolver` + origin host in a **variable** | resolves the origin per request instead of once at config load | an origin DNS blip stops nginx from starting, taking down cache hits that need no origin at all |
 
 Environment variables it reads:

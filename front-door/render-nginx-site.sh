@@ -142,6 +142,13 @@ ${PROXY_HDRS}
 ${PROXY_HDRS}
         proxy_set_header Host \$host;
         proxy_pass http://${FRONTCACHE_HOST}:${FRONTCACHE_HTTP_PORT};
+        # Room for big response headers. With a trace on (x-frontcache-trace, or
+        # front-cache.log-to-headers) a page carries one x-frontcache-trace-request.* header per
+        # include - ~6 KB for 40 - and nginx's default proxy_buffer_size (one page, 4k) answers that
+        # with a 502, "upstream sent too big header". A long Set-Cookie or Link header does the same.
+        proxy_buffer_size 64k;
+        proxy_buffers 8 64k;
+        proxy_busy_buffers_size 128k;
     }
 }
 BLOCK
