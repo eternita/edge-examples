@@ -92,8 +92,10 @@ body contains "Front Door"
 # -- why nginx rewrites it, rather than telling the edge with X-Forwarded-Proto: https. The edge would
 # believe the header from this range, and write https and front-cache.https-port (8443) into the
 # Location - but Frontcache 2.14.0 also takes it as the scheme of its own request to the origin, which
-# speaks plain http here, so the request fails. When a release fixes that, this request starts to
-# succeed: switch nginx/default.conf to X-Forwarded-Proto, drop its proxy_redirect, and assert the
+# speaks plain http here, so the request fails. 2.15.0 adds front-cache.origin-scheme: under its
+# default, match, a header from a trusted proxy (this range) still picks https, so at the 2.15.0 bump
+# set front-cache.origin-scheme=http in frontcache/conf/frontcache.properties - this request then
+# succeeds: switch nginx/default.conf to X-Forwarded-Proto, drop its proxy_redirect, and assert the
 # https://localhost:8443/account the edge then writes itself.
 POST {{cdn}}/login
 Host: localhost

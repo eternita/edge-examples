@@ -17,6 +17,9 @@
 #   4. headers      - `ignore_invalid_headers off`, and the x-frontcache-* headers surviving
 #                     the proxy hop intact
 #   5. passthrough  - ORIGIN_PATHS reaching the origin directly, never touching the cache
+#   6. big headers  - `proxy_buffer_size` / `proxy_buffers` on `location /`. A traced page of many
+#                     includes carries a trace header per fragment, more than nginx's default
+#                     one-page buffer holds, and nginx answers 502 ("upstream sent too big header")
 #
 #   ./smoke-test.sh                 # uses ports 8080/8443, tears down after
 #   KEEP=1 ./smoke-test.sh          # leave the stack running to poke at it
@@ -29,7 +32,7 @@ PROJECT="fd-smoke"
 # Unprivileged ports, so this needs no root and cannot collide with a real front door.
 export FD_HTTP_PORT="${FD_HTTP_PORT:-8080}"
 export FD_HTTPS_PORT="${FD_HTTPS_PORT:-8443}"
-export FC_IMAGE="${FC_IMAGE:-pavlikovskiy/frontcache-server:2.6.0}"
+export FC_IMAGE="${FC_IMAGE:-pavlikovskiy/frontcache-server:2.14.0}"
 export ORIGIN_SCHEME=http
 export ORIGIN_HOST=origin
 export ORIGIN_PATHS="/images/ /css/ /js/"
@@ -110,12 +113,17 @@ esac
 # /hystrix.stream, and nginx must not buffer EITHER: an exact-match location on one name leaves
 # the other falling through to `location /`, which buffers it. That failure is invisible - the
 # dashboard simply receives nothing - so a check on one path alone would not have caught it.
+#
+# The stream needs the node's API key as a Bearer token (401 without it), read from the node's own config.
+API_KEY="$("${COMPOSE[@]}" exec -T fc-server sh -c \
+  "sed -n 's/^[[:space:]]*front-cache\.api-key[[:space:]]*=[[:space:]]*//p' /opt/frontcache-server/FRONTCACHE_HOME/conf/frontcache.properties" \
+  2>/dev/null | tail -1 | tr -d '\r')"
 STREAM_OK=1
 for STREAM_PATH in fc-dashboard.stream hystrix.stream; do
-  STREAM="$(curl -sS --max-time 12 -H 'Accept: text/event-stream' "$BASE/$STREAM_PATH" 2>/dev/null | head -c 400)"
+  STREAM="$(curl -sS --max-time 12 -H 'Accept: text/event-stream' -H "Authorization: Bearer $API_KEY" "$BASE/$STREAM_PATH" 2>/dev/null | head -c 400)"
   if [ -z "$STREAM" ]; then
     STREAM_OK=0
-    bad "/$STREAM_PATH produced nothing in 12s" "proxy_buffering off is missing for this path, or the stream is not enabled on this build"
+    bad "/$STREAM_PATH produced nothing in 12s" "proxy_buffering off is missing for this path, the API key was refused, or the stream is not enabled on this build"
   fi
 done
 if [ "$STREAM_OK" = "1" ]; then
@@ -128,6 +136,21 @@ case "$IMG" in
   *"straight from the origin"*) ok "ORIGIN_PATHS bypass Frontcache and hit the origin directly" ;;
   *) bad "/images/ did not reach the origin directly" "got: ${IMG:0:120}" ;;
 esac
+
+# ---- 6. a traced page of many includes fits nginx's header buffers -----------
+# 40 cold includes (a fresh ?r= each run) -> 41 x-frontcache-trace-request.* headers, ~6 KB of
+# response header. With nginx's default proxy_buffer_size (one page, 4k) that is a 502.
+R="$(date +%s)$$"
+BIG="$(curl -sS -D - -o /dev/null -H 'x-frontcache-trace: true' "$BASE/includes?r=$R" 2>/dev/null | tr -d '\r')"
+BIG_STATUS="$(printf '%s' "$BIG" | head -1 | awk '{print $2}')"
+BIG_TRACES="$(printf '%s\n' "$BIG" | grep -ci '^x-frontcache-trace-request' || true)"
+BIG_BYTES="$(printf '%s' "$BIG" | wc -c | tr -d ' ')"
+if [ "$BIG_STATUS" = "200" ] && [ "$BIG_TRACES" -gt 40 ]; then
+  ok "a traced page of 40 includes passes nginx ($BIG_TRACES trace headers, $BIG_BYTES bytes of header)"
+else
+  bad "a traced page of 40 includes: status ${BIG_STATUS:-none}, $BIG_TRACES trace headers" \
+      "502 is nginx's 'upstream sent too big header' - proxy_buffer_size on location /"
+fi
 
 # ---- TLS on 443 --------------------------------------------------------------
 if curl -fsSk -o /dev/null "https://127.0.0.1:$FD_HTTPS_PORT/" 2>/dev/null; then

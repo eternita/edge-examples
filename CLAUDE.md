@@ -108,8 +108,10 @@ docker compose --profile lab --profile tests run --rm tests --test lab/lab.hurl
 - **Frontcache 2.14.0 takes `X-Forwarded-Proto` as the scheme of its own request to the origin** (Jetty's forwarded
   customizer marks the request secure, from any client, and `FrontCacheEngine.getOriginUrl` follows `isSecure()`), so
   `shop/nginx/default.conf` sends no `X-Forwarded-Proto` and fixes the sign-in redirect with `proxy_redirect`.
-  `chapter-21.hurl` has a tripwire that fails once a release fixes it: then send the header, drop `proxy_redirect`,
-  and rewrite chapter 21's *Why*.
+  `chapter-21.hurl` has a tripwire that fails once a release fixes it. **At the 2.15.0 bump** set
+  `front-cache.origin-scheme=http` in `shop/frontcache/conf/frontcache.properties` (new in 2.15.0; its default,
+  `match`, still follows `X-Forwarded-Proto` from a trusted proxy, which nginx is), then send the header, drop
+  `proxy_redirect`, and rewrite chapter 21's *Why*.
 - **The lab adds no behaviour.** `shop/lab/` (plain Node, no dependencies, a static page) only makes requests a chapter
   already makes; a new behaviour goes into a chapter and its test first, then a button. It sends to the edge over
   the compose network with `node:http`, never `fetch()` (which adds `Sec-Fetch-Mode` and `Accept-Language`, the
@@ -127,9 +129,10 @@ The front-door example has an executable check of its own (it needs Docker, so n
 cd front-door && ./smoke-test.sh
 ```
 
-It brings the two-container compose stack up on 8080/8443 against a stand-in origin and asserts the five things the
-nginx template exists to get right (cache hit on the second request, unbuffered `/hystrix.stream`, gzip on proxied
-responses, `x-frontcache-*` headers surviving the hop, `ORIGIN_PATHS` bypass). `KEEP=1` leaves the stack up;
+It brings the two-container compose stack up on 8080/8443 against a stand-in origin and asserts the six things the
+nginx template exists to get right (cache hit on the second request, unbuffered `/fc-dashboard.stream` and
+`/hystrix.stream` - read with the node's API key -, gzip on proxied responses, `x-frontcache-*` headers surviving the
+hop, `ORIGIN_PATHS` bypass, and a traced page of 40 includes fitting nginx's header buffers). `KEEP=1` leaves the stack up;
 `FC_IMAGE=…` pins a different image. Run it after touching `render-nginx-site.sh`, `docker/`, or `vm/`.
 
 Render the nginx config without installing anything:
