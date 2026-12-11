@@ -48,12 +48,15 @@ ones the standalone edge runs. The app listens twice:
 All of the Frontcache-specific wiring is in `FilterMode.java`: one filter, the `/frontcache-io` servlet (the
 management API that `/admin/price`, the console and the tests call), and the dashboard stream. The routes, headers
 and templates do not change. That is the point of running it both ways: after the entry point, filter or proxy makes
-no difference.
+no difference. One line of it is easy to miss: the filter is async-supported and mapped for the `ASYNC` dispatch as
+well as `REQUEST`. A guard rule that holds a request and then serves it (chapter 23's `pace:`) parks it in Servlet
+async and releases it by an async dispatch, which has to come back through the filter; mapped for `REQUEST` alone, the
+node warns once and serves every such request at once.
 
-The suite runs in both modes. One chapter is left out in filter mode, chapter 9 (when the origin fails). On a cache
-miss the filter runs the app in the same request, and Frontcache 2.14.0 hands the app's own 5xx to the visitor
-unchanged. It serves no fallback page and no 503, as the standalone edge does. `compose.filter.yaml` says so where
-it leaves the chapter out.
+The suite runs in both modes, chapter 9 (when the origin fails) included. On a cache miss the filter runs the app in
+the same request, and an app answering 5xx there is an origin failure, as it is behind the standalone edge: the
+filter serves the fallback and counts the call toward the breaker. That is so as of Frontcache 2.15.0; 2.14.0 handed
+the app's own 5xx to the visitor unchanged.
 
 ## Without Docker
 

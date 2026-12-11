@@ -92,11 +92,12 @@ const ACTORS = {
     chapter: '13',
     scenario: { executor: 'constant-arrival-rate', rate: 5, timeUnit: '1s', duration: DURATION, preAllocatedVUs: 10, maxVUs: 20 },
   },
+  // One VU: like most scripts it waits for each answer, so login-flood's held refusal paces it (chapter 23).
   stuffer: {
     address: '203.0.113.14',
-    what: 'two sign-ins a second, a new name each',
-    chapter: '14',
-    scenario: { executor: 'constant-arrival-rate', rate: 2, timeUnit: '1s', duration: DURATION, preAllocatedVUs: 4, maxVUs: 10 },
+    what: 'two sign-ins a second, a new name each, each after the last answer',
+    chapter: '14, 23',
+    scenario: { executor: 'constant-vus', vus: 1, duration: DURATION },
   },
   scanner: {
     address: '203.0.113.15',
@@ -163,7 +164,9 @@ for (const a of selected) {
 if (CHECK) {
   // Each loud actor is mostly refused. The rest of its requests (the first of each window) pass.
   if (selected.includes('search-flood')) thresholds['refused{scenario:search-flood}'] = ['rate>0.5'];
-  if (selected.includes('stuffer')) thresholds['refused{scenario:stuffer}'] = ['rate>0.5'];
+  // The stuffer waits for each answer and each refusal is held 3s, so it sends ten a window and then
+  // one guess per hold: fewer requests, and fewer of them refused, than a client that does not wait.
+  if (selected.includes('stuffer')) thresholds['refused{scenario:stuffer}'] = ['rate>0.2'];
   if (selected.includes('impostor')) thresholds['refused{scenario:impostor}'] = ['rate>0.3'];
 }
 // The sale's number, printed whether CHECK is set or not: how many of the shoppers' pages the edge
@@ -317,8 +320,12 @@ export function stuffer() {
   const name = `user${Math.floor(Math.random() * 1e6)}`;
   const res = record('stuffer', http.post(`${BASE}/login`, { name, password: 'hunter2', return: '/account' },
     { headers, redirects: 0, responseType: 'none', tags: { name: '/login' } }));
-  check(res, { 'the stuffer is signed in or refused': (r) => r.status === 303 || r.status === 429 });
+  check(res, {
+    'the stuffer is signed in or refused': (r) => r.status === 303 || r.status === 429,
+    'a refused sign-in is held 3s': (r) => r.status !== 429 || r.timings.duration >= 2900,
+  });
   refused.add(res.status === 429);
+  sleep(0.5);
 }
 
 // ---- scanner: what walks every site on the internet ----------------------------------------------

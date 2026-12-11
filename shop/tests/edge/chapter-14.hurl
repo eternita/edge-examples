@@ -1,9 +1,10 @@
 # Chapter 14 - Credential stuffing.
 #
 # A stuffer posts one sign-in after another from one address. login-flood (guard-rules.conf) counts
-# only POSTs to /login: ten a minute per address, then a 429 at the edge. The sign-in form itself,
-# and everyone else signing in, are untouched. The stuffer arrives through the CDN, which writes its
-# address in X-Forwarded-For (chapter 13).
+# only POSTs to /login: ten a minute per address, then a 429 at the edge, held three seconds before
+# it is sent (chapter 23: a script that waits for each answer gets one guess per hold). The sign-in
+# form itself, and everyone else signing in, are untouched. The stuffer arrives through the CDN, which
+# writes its address in X-Forwarded-For (chapter 13).
 
 POST {{origin}}/origin/stats/reset
 HTTP 200
@@ -21,6 +22,7 @@ HTTP 429
 [Asserts]
 header "Retry-After" exists
 body contains "Slow down"
+duration >= 2900
 
 # -- only POSTs feed the counter: the form still loads for the same address
 GET {{cdn}}/login

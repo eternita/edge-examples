@@ -7,7 +7,7 @@
     filter profile    the same app with FrontCacheFilter inside it, serving the store on :9080 (#1)
 
   frontcache-core is a dependency in both: the combine handler uses its CombineRequest / CombineResponse,
-  and the filter profile runs FrontCacheFilter from it. Frontcache 2.14.0 is Java 25 bytecode and Jakarta
+  and the filter profile runs FrontCacheFilter from it. Frontcache 2.15.0 is Java 25 bytecode and Jakarta
   EE 10 (jakarta.servlet), which is why this is Spring Boot 3.x.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -34,7 +34,7 @@
 
 	<properties>
 		<java.version>25</java.version>
-		<frontcache.version>2.14.0</frontcache.version>
+		<frontcache.version>2.15.0</frontcache.version>
 	</properties>
 
 	<repositories>

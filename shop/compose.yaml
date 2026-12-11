@@ -33,7 +33,7 @@ services:
       - "8000:8000"
 
   edge:
-    image: "pavlikovskiy/frontcache-server:${FC_VERSION:-2.14.0}"
+    image: "pavlikovskiy/frontcache-server:${FC_VERSION:-2.15.0}"
     ports:
       - "8080:9080"
     networks:
@@ -64,7 +64,7 @@ services:
         condition: service_healthy
 
   console:
-    image: "pavlikovskiy/frontcache-console:${FC_VERSION:-2.14.0}"
+    image: "pavlikovskiy/frontcache-console:${FC_VERSION:-2.15.0}"
     ports:
       - "127.0.0.1:7080:7080"
     environment:
@@ -221,7 +221,10 @@ services:
       - ./nginx/make-cert.sh:/docker-entrypoint.d/30-make-cert.sh:ro
       - nginx-tls:/etc/nginx/tls
     healthcheck:
-      test: ["CMD", "curl", "-fsSk", "-o", "/dev/null", "https://127.0.0.1/health"]
+      # Through the door, the edge and the origin, under the store's name: nginx forwards the Host it got,
+      # and the edge refuses one that is an address (ip-access, chapter 11) - a 301 that curl -f would take
+      # for health, while adding a hit to that rule every 5 s. The origin never counts /health.
+      test: ["CMD", "curl", "-fsSk", "-o", "/dev/null", "-H", "Host: localhost", "https://127.0.0.1/health"]
       interval: 5s
       timeout: 5s
       retries: 10

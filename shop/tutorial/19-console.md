@@ -20,7 +20,7 @@ Then go through the screens:
 
 | screen | what it shows | the chapter it answers |
 |---|---|---|
-| **Realtime monitor** (http://localhost:7080/realtime) | left, *Edges status*: each edge, online or not, its cache size, heap and CPU. Right, a circuit per kind of work, each with its rate, latency percentiles and breaker state: `Input-Request` (every request), `Cache-Hit`, `Cache-Miss` (a fetch from the origin), `Cache-Bypass` (what is never cached) | 1, 9, 10 |
+| **Realtime monitor** (http://localhost:7080/realtime) | left, *Edges status*: each edge, online or not, its cache size, heap and CPU. Right, the `Guard` card (what arrived, and how much of it the guard passed on) and then a circuit per kind of work, each with its rate, latency percentiles and breaker state: `Cache-Input` (every request the guard passed), `Cache-Hit`, `Cache-Miss` (a fetch from the origin), `Cache-Bypass` (what is never cached) | 1, 9, 10 |
 | **Cache** → View cache | the cached keys, and any entry's headers, tags and expiry. Invalidate (by URL pattern or tag) is a tab beside it | 1, 5 |
 | **Guard** | every rule in order, with its action, whether it is a dry run, and its **Hits** since the node started or the rules were last reloaded | 11-18 |
 | **Visitor Types** | the types `bots.conf` declares (`customer`, `impostor`), what each is based on, and its Hits | 3, 4, 15 |

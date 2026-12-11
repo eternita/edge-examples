@@ -44,7 +44,7 @@ It prints what each actor got back. [`traffic/README.md`](../traffic/README.md) 
 | 11 | [Exemptions first, dry-run always](11-exemptions-dry-run.md) | a scanner by address: the rule's Hits, 0 origin renders |
 | 12 | [Logged-out visitors never reach /account](12-account-gate.md) | origin renders of `/account` without a session: 0 |
 | 13 | [One loud client](13-one-loud-client.md) | 10 searches a minute reach the origin; shoppers refused: 19 when the edge trusts no proxy, 0 when it does |
-| 14 | [Credential stuffing](14-credential-stuffing.md) | 10 sign-ins a minute per address; the form and other customers untouched |
+| 14 | [Credential stuffing](14-credential-stuffing.md) | 10 sign-ins a minute per address, each refusal held 3 s; the form and other customers untouched |
 | 15 | [Things that claim to be a browser](15-impostors.md) | the `impostor` type's Hits; 20 pages a minute each |
 | 16 | [A honeypot](16-honeypot.md) | `honeypot#<address>` names the scraper, not the proxy; the origin is never asked |
 | 17 | [Admin by address](17-admin-by-address.md) | `/admin/` from the internet: 403, 0 at the origin |

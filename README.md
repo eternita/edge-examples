@@ -10,9 +10,6 @@ source checkout. Copy a directory anywhere and it still runs.
 | [shop/](shop/) | **Edge Supply**, a demo store behind Frontcache, and a tutorial for its caching and guard: one `docker compose up`, the same origin in Node, Python, Go, Rust, PHP or Java, a Hurl suite that checks every chapter. The Java origin also runs Frontcache **inside** itself, as a servlet filter | #2 standalone, #1 filter |
 | [front-door/](front-door/) | nginx on 80/443 in front of Frontcache - TLS, gzip, asset bypass, an unbuffered dashboard stream - as two containers or on a VM, with a Docker smoke test | #2 / #3 |
 
-`frontcache-jsp/`, `frontcache-spring/` and `frontcache-php/` are retired: the shop's Java origin (both modes) and PHP
-origin replace them, and each directory holds only a README that says where its parts went, until the next release.
-
 The topology numbers are the ones Frontcache's
 [deployment use cases](https://github.com/eternita/frontcache/blob/main/docs/deployment-usecases.md) use:
 **#1** filter inside a Java app, **#2** standalone proxy in front of an app in any language, **#3** GSLB → N

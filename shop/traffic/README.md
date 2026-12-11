@@ -32,12 +32,12 @@ windows are fixed minutes, so a one-minute run usually touches two, and gets a l
 | actor | address | what it does | the rule it meets |
 |---|---|---|---|
 | `shoppers` | `198.51.100.1`-`.N`, one each | browse a category and a product, search now and then, add to the cart, open the account page, sign in. `SHOPPERS` of them (default 10), 1-3 s between pages | `account-gate` (12); none of the limits |
-| `googlebot` | `192.0.2.10` | reads `robots.txt`, then crawls a page a second, keeping out of what it forbids | none: that is the point (16) |
+| `googlebot` | `192.0.2.10` | reads `robots.txt`, then crawls a page a second, keeping out of what it forbids | `crawl-pace`, inside its rate, so never held: that is the point (16, 23) |
 | `scraper` | `203.0.113.21` | walks the catalogue as fast as it goes, following every link, the hidden one too | `ip-flood`, dry run (11); `honeypot` (16) |
 | `search-flood` | `203.0.113.13` | five searches a second | `search-flood` (13) |
-| `stuffer` | `203.0.113.14` | two sign-ins a second, a new name each | `login-flood` (14) |
+| `stuffer` | `203.0.113.14` | two sign-ins a second, a new name each, each after the last answer | `login-flood`, which holds its refusal (14, 23) |
 | `scanner` | `203.0.113.15` | asks for the edge by address, probes `/wp-login.php` and `/.env`, posts to `/admin/price`, reads `robots.txt` and fetches what it forbids | `ip-access` (11), `honeypot` (16), `admin-office` (17) |
-| `impostor` | `203.0.113.16` | two pages a second with Chrome's User-Agent and none of the `Sec-Fetch-*` headers Chrome sends | the `impostor` type and `impostor-limit` (15, 18) |
+| `impostor` | `203.0.113.16` | two pages a second with Chrome's User-Agent and none of the `Sec-Fetch-*` headers Chrome sends | the `impostor` type and `impostor-limit` (15, 18); `crawl-pace`, at its rate (23) |
 | `merchant` | `192.168.10.5` | only in `sale`: marks every product of the `SALE` category down 20% through `/admin/price` when the run starts, and puts the list prices back when it ends | `admin-office` lets it through: the address is in `conf/admins.txt` (17, 23) |
 
 The addresses are from the documentation ranges of RFC 5737, so none of them belongs to anybody. The merchant's is a

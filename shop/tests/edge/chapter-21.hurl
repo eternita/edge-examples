@@ -67,8 +67,9 @@ HTTP 303
 [Asserts]
 header "Location" == "http://localhost:8080/account"
 
-# -- through the door the same sign-in lands back on the door: nginx rewrites that Location
-# (proxy_redirect), and the session cookie comes with it
+# -- the same sign-in through the door lands back on the door. nginx tells the edge the scheme
+# (X-Forwarded-Proto), the edge believes it from nginx's range, and writes https and
+# front-cache.https-port (8443) into the Location itself - and the session cookie comes with it
 POST {{front_door}}/login
 Host: localhost:8443
 [Options]
@@ -89,21 +90,16 @@ HTTP 200
 [Asserts]
 body contains "Front Door"
 
-# -- why nginx rewrites it, rather than telling the edge with X-Forwarded-Proto: https. The edge would
-# believe the header from this range, and write https and front-cache.https-port (8443) into the
-# Location - but Frontcache 2.14.0 also takes it as the scheme of its own request to the origin, which
-# speaks plain http here, so the request fails. 2.15.0 adds front-cache.origin-scheme: under its
-# default, match, a header from a trusted proxy (this range) still picks https, so at the 2.15.0 bump
-# set front-cache.origin-scheme=http in frontcache/conf/frontcache.properties - this request then
-# succeeds: switch nginx/default.conf to X-Forwarded-Proto, drop its proxy_redirect, and assert the
-# https://localhost:8443/account the edge then writes itself.
+# -- the header alone does that: {{cdn}} sends what nginx sends, from the same range. And the edge's own
+# request to the origin stays on http (front-cache.origin-scheme=http): this origin speaks nothing else,
+# so under the default, match, the header would send it to https and the sign-in would fail.
 POST {{cdn}}/login
 Host: localhost
 X-Forwarded-Proto: https
 [Form]
 name: Front Door
 return: /account
-HTTP *
+HTTP 303
 [Asserts]
-status >= 500
-header "x-frontcache-fallback-is-used" == "true"
+header "Location" == "https://localhost:8443/account"
+header "x-frontcache-fallback-is-used" not exists

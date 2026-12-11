@@ -722,12 +722,7 @@ async fn main() {
                 Ok(res)
             }
         });
-        // Title-case header names (`Content-Type`, not hyper's `content-type`). They are case-insensitive,
-        // but Frontcache 2.14.0 reads a cached page's Content-Type by its exact spelling: with lower case
-        // names, a page served from the cache comes out with its <fc:include> markers unresolved.
-        // Frontcache 2.15.0 fixes that; drop this line when FC_VERSION moves to it.
         let conn = hyper::server::conn::http1::Builder::new()
-            .title_case_headers(true)
             .serve_connection(TokioIo::new(stream), service);
         let conn = graceful.watch(conn);
         tokio::spawn(async move { let _ = conn.await; });

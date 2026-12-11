@@ -56,13 +56,3 @@ services:
       start_period: 60s
       retries: 3
     depends_on: !reset {}
-
-  # The same suite as compose.yaml's, but for chapter 9 (when the origin fails). Behind a standalone edge
-  # an origin that answers 5xx is an origin failure: the edge serves the fallback and counts it toward the
-  # breaker. In the filter, a cache miss runs the app in the same request, and Frontcache 2.14.0 relays the
-  # app's own 5xx to the visitor as it is - no fallback page, no 503. Frontcache 2.15.0 fixes that: when
-  # FC_VERSION moves to it, delete this override and the filter runs compose.yaml's list. (Chapters 20-22
-  # are out of both: they need services of their own.)
-  tests:
-    command: ["--test", "--jobs", "1", "--glob", "clean-start.hurl", "--glob", "origin/*.hurl",
-              "--glob", "edge/chapter-0[0-8].hurl", "--glob", "edge/chapter-1*.hurl", "--glob", "edge/chapter-2[3-9].hurl"]

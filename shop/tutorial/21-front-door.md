@@ -77,15 +77,21 @@ proxy_set_header X-Forwarded-Proto $scheme;
 ```
 
 The edge believes it only from a proxy it trusts, the same rule as `X-Forwarded-For` ([chapter 13](13-one-loud-client.md)).
-nginx sits on the `cdn` network, in the trusted range, so it would be believed, and the edge would write
-`https://localhost:8443/account` itself, with the port from `front-cache.https-port`. **Frontcache 2.14.0 also takes
-that header as the scheme of its own request to the origin**, and this origin speaks plain http, so with it every
-request that reaches the origin fails. Until a release fixes that, [`nginx/default.conf`](../nginx/default.conf) tells
-the edge nothing and corrects the one redirect itself:
+nginx sits on the `cdn` network, in the trusted range, so it is believed, and the edge writes
+`https://localhost:8443/account` itself, with the port from `front-cache.https-port`. That is what
+[`nginx/default.conf`](../nginx/default.conf) does.
 
-```nginx
-proxy_redirect http://$host:8080/ https://$host:8443/;
+**The header names the visitor's scheme, not the origin's.** Left to its default, `match`, the edge would also call the
+origin on https for such a request - and this origin, like most behind a TLS-terminating door, speaks plain http, so
+every request that reaches it would fail. One line in `frontcache.properties` keeps the origin calls on http, whatever
+the visitor used:
+
+```properties
+front-cache.origin-scheme=http
 ```
+
+(`https` is for an origin that serves nothing else; Frontcache 2.14.0 and older had no such setting, and a door had to
+send no `X-Forwarded-Proto` and rewrite the redirect with `proxy_redirect` instead.)
 
 On a site that is https end to end, `front-cache.public-scheme=https` in `frontcache.properties` states the scheme for
 every URL the edge writes. It does not suit this laptop, where the same edge is also reached on plain `:8080`.
@@ -109,5 +115,5 @@ and [docker.md](https://github.com/eternita/frontcache/blob/main/docs/docker.md)
 
 **Checked by** [`tests/edge/chapter-21.hurl`](../tests/edge/chapter-21.hurl), which needs the profile:
 `docker compose --profile tls --profile tests run --rm tests --test edge/chapter-21.hurl`. It checks the page, the
-gzip, the bypass and both redirects, and it carries a tripwire for the 2.14.0 behaviour above: the day a release fixes
-it, that request succeeds, the test fails, and its comment says what to change.
+gzip, the bypass and both redirects, and that the header alone moves the redirect to the door while the origin call
+stays on http.

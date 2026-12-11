@@ -55,8 +55,8 @@ chaos.
 
 ## Header names
 
-hyper writes header names in lower case (`content-type`), which HTTP allows. Frontcache 2.14.0, however, finds a
-cached page's `Content-Type` only under its usual spelling. Without it, a page served from the cache keeps its
-`<fc:include>` markers unresolved. So the server writes title-case names (`title_case_headers(true)` in `main.rs`).
-Any origin built on hyper, axum included, needs the same setting in front of this release. Frontcache 2.15.0 fixes
-it, and the setting can go when the shop moves to that release.
+hyper writes header names in lower case (`content-type`), which HTTP allows. Frontcache 2.14.0 found a cached
+page's `Content-Type` only under its usual spelling, so a page served from the L2 cache kept its `<fc:include>`
+markers unresolved, and an origin on hyper (axum included) needed `title_case_headers(true)` in front of it. As of
+Frontcache 2.15.0 header names are case-insensitive however a response was stored, and the server writes hyper's
+names as they are.

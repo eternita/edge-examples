@@ -30,7 +30,7 @@ docker compose up -d --wait
 
 | | |
 |---|---|
-| http://localhost:8080 | the store, through the edge (Frontcache 2.14.0, the published image) |
+| http://localhost:8080 | the store, through the edge (Frontcache 2.15.0, the published image) |
 | http://localhost:8000 | the same store straight from the origin, plus its counters at `/origin/stats` |
 | http://localhost:7080 | the Frontcache console: realtime stats, cached keys, config (bound to 127.0.0.1) |
 
@@ -93,7 +93,7 @@ Each one is a scenario to try, a number to watch and an explanation, and each ha
 | 11 | [Exemptions first, dry-run always](tutorial/11-exemptions-dry-run.md) | a scanner by address: the rule's Hits, 0 origin renders |
 | 12 | [Logged-out visitors never reach /account](tutorial/12-account-gate.md) | origin renders of `/account` without a session: 0 |
 | 13 | [One loud client](tutorial/13-one-loud-client.md) | 10 searches a minute reach the origin; shoppers refused: 19 when the edge trusts no proxy, 0 when it does |
-| 14 | [Credential stuffing](tutorial/14-credential-stuffing.md) | 10 sign-ins a minute per address; the form and other customers untouched |
+| 14 | [Credential stuffing](tutorial/14-credential-stuffing.md) | 10 sign-ins a minute per address, each refusal held 3 s; the form and other customers untouched |
 | 15 | [Things that claim to be a browser](tutorial/15-impostors.md) | the `impostor` type's Hits; 20 pages a minute each |
 | 16 | [A honeypot](tutorial/16-honeypot.md) | `honeypot#<address>` names the scraper, not the proxy; the origin is never asked |
 | 17 | [Admin by address](tutorial/17-admin-by-address.md) | `/admin/` from the internet: 403, 0 at the origin |
@@ -202,8 +202,7 @@ docker compose --profile tests run --rm tests --test edge/chapter-05.hurl   # on
 
 CI runs the whole suite, then the simulator with `CHECK=1` (`all`, then `sale`), against every origin, and against the
 Java origin in filter mode (`compose.filter.yaml`). A last job brings everything up at once on the Node origin
-(`compose.cluster.yaml`, the `metrics`, `tls` and `lab` profiles) and runs every file, chapters 20-22 and the lab included. In filter mode chapter 9 is left out: Frontcache 2.14.0 in a filter relays the
-app's own 5xx to the visitor instead of serving the fallback, and the override file says so where it skips it.
+(`compose.cluster.yaml`, the `metrics`, `tls` and `lab` profiles) and runs every file, chapters 20-22 and the lab included.
 
 The edge files share one cache and one set of origin counters, so the suite runs one file at a time. The whole suite
 takes about a minute, most of it chapter 6 waiting for a 10-second TTL to run out and chapters 13 and 22 sending

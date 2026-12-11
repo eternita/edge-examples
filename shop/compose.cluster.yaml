@@ -14,7 +14,7 @@
 # you can ask each one by name.
 services:
   edge-2:
-    image: "pavlikovskiy/frontcache-server:${FC_VERSION:-2.14.0}"
+    image: "pavlikovskiy/frontcache-server:${FC_VERSION:-2.15.0}"
     ports:
       - "8081:9080"
     networks:

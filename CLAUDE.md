@@ -11,11 +11,6 @@ keeps the product source, the docs and the log-analytics stack. Apache-2.0.
 Each top-level directory is a **standalone project**: `shop/` (Docker Compose: the Edge Supply demo store) and
 `front-door/` (nginx, Docker / VM scripts). There is no build at the root.
 
-`frontcache-jsp/`, `frontcache-spring/` and `frontcache-php/` are **retired**: the shop's Java origin (both modes)
-and PHP origin replace them. Each holds only a README that maps what it showed to where that is now, kept for one
-release so old links land somewhere. **At the 2.15.0 bump delete the three directories**, and the sentence about them
-in the root `README.md`. Do not add anything else to them.
-
 ## Examples consume the published artifacts, never the source
 
 They resolve `org.frontcache:*` from `https://repo.eternita.co/maven2` and run the published
@@ -88,30 +83,32 @@ docker compose --profile lab --profile tests run --rm tests --test lab/lab.hurl
   difference.
 - **The Java origin runs both topologies.** `compose.filter.yaml` replaces the `edge` service with it under the
   `filter` Spring profile (`FilterMode.java`): `:9080` through `FrontCacheFilter`, `:8000` without it, on the edge's
-  names and addresses, with `frontcache/conf` as its `FRONTCACHE_HOME/conf`. Chapter 9 is skipped there (a filter
-  relays the app's own 5xx; see the comment in the file). **At the 2.15.0 bump** drop that skip and the Rust origin's
-  `title_case_headers(true)`: 2.15.0 fixes both core bugs behind them. Also at that bump: chapter 23's `delay:` /
-  `pace:` rules (in its *Why*, as prose today) join `guard-rules.conf`, with a test in `chapter-23.hurl` and the
-  simulator's expectations moved to match (a delayed actor sends fewer requests).
+  names and addresses, with `frontcache/conf` as its `FRONTCACHE_HOME/conf`, and runs `compose.yaml`'s suite as it
+  is - chapter 9 included, since 2.15.0 treats an app's 5xx in a filter as an origin failure.
+- **Two rules hold a client instead of refusing it faster** (chapter 23): `login-flood`'s `delay:3s => reject:429` and
+  `crawl-pace`'s `pace:`. A hold slows only a client that waits for each answer, so the stuffer is one VU that does
+  (`constant-vus`, not an arrival rate, which would open a VU per request and never slow down), and CHECK asserts its
+  refusals are held rather than that most of its requests are refused. `chapter-14.hurl` and `chapter-23.hurl` assert
+  the hold's `duration`; a test that sends a bot or impostor User-Agent to `/c/` or `/p/` more than ten times in a few
+  seconds from one address is paced too.
 - **The operating chapters' services are opt-in.** `metrics` and `tls` are profiles (pure additions);
   `compose.cluster.yaml` is an override file, because a second edge changes the origin's `EDGE_URLS` and the console's
-  `FC_NODES`. Chapters 20-22's tests need them, so the `tests` command (and `compose.filter.yaml`'s) leaves those three
+  `FC_NODES`. Chapters 20-22's tests need them, so the `tests` command (filter mode runs the same one) leaves those three
   files out; a new chapter that needs nothing extra must still match those globs. Keep the extra services' ports on
   127.0.0.1 (the lab's 8090 too) except nginx's 8443 and edge-2's 8081, which stand for public ones.
 - **Chapter 19 rewrites `frontcache/conf/guard-rules.conf`** through `set-config` (the bind mount) and puts it back
   from what it read, dropping a `checkout-closed` line a failed run left. The edge leaves `*.backup-*` beside it, which
   `.gitignore` covers. If `git diff frontcache/conf` shows that rule after a run, the run failed half-way.
-  On a Linux host the rewritten file is the container user's (root) and mode 0600 - Frontcache 2.14.0 moves a
+  On a Linux host the rewritten file is the container user's (root) and mode 0600 - Frontcache (as of 2.14.0) moves a
   fresh temp file over it - so `chown` it back before `git diff` (CI's `operating` job does). For the same
   reason the filter-mode app runs as root (`compose.filter.yaml`): as the image's uid 10001 it cannot create
   the backup in a directory the checkout's owner owns.
-- **Frontcache 2.14.0 takes `X-Forwarded-Proto` as the scheme of its own request to the origin** (Jetty's forwarded
-  customizer marks the request secure, from any client, and `FrontCacheEngine.getOriginUrl` follows `isSecure()`), so
-  `shop/nginx/default.conf` sends no `X-Forwarded-Proto` and fixes the sign-in redirect with `proxy_redirect`.
-  `chapter-21.hurl` has a tripwire that fails once a release fixes it. **At the 2.15.0 bump** set
-  `front-cache.origin-scheme=http` in `shop/frontcache/conf/frontcache.properties` (new in 2.15.0; its default,
-  `match`, still follows `X-Forwarded-Proto` from a trusted proxy, which nginx is), then send the header, drop
-  `proxy_redirect`, and rewrite chapter 21's *Why*.
+- **`front-cache.origin-scheme=http` is what lets nginx send `X-Forwarded-Proto`** (chapter 21). The edge believes the
+  header from the cdn range and writes https and `https-port` into redirects; under the default, `match`, it would also
+  call the origin on https, which no origin language speaks. Keep the two together: the header without the setting
+  fails every sign-in through the door, the setting without the header sends it to `http://localhost:8080`.
+  `chapter-21.hurl`'s last request pins both. (Through 2.14.0 there was no setting, and the door rewrote the redirect
+  with `proxy_redirect` instead.)
 - **The lab adds no behaviour.** `shop/lab/` (plain Node, no dependencies, a static page) only makes requests a chapter
   already makes; a new behaviour goes into a chapter and its test first, then a button. It sends to the edge over
   the compose network with `node:http`, never `fetch()` (which adds `Sec-Fetch-Mode` and `Accept-Language`, the

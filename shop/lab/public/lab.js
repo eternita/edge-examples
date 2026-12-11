@@ -278,7 +278,7 @@ const ACTORS = [
   ['googlebot', '192.0.2.10', 'reads robots.txt, then crawls a page a second', '16'],
   ['scraper', '203.0.113.21', 'walks the catalogue fast, following every link', '11,16'],
   ['search-flood', '203.0.113.13', 'five searches a second', '13'],
-  ['stuffer', '203.0.113.14', 'two sign-ins a second, a new name each', '14'],
+  ['stuffer', '203.0.113.14', 'two sign-ins a second, a new name each, each after the last answer', '14, 23'],
   ['scanner', '203.0.113.15', 'asks by address, probes, tries /admin, reads robots.txt', '11,16,17'],
   ['impostor', '203.0.113.16', "a browser's User-Agent without a browser's headers", '15,18'],
 ];

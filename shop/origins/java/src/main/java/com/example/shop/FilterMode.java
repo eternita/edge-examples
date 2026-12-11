@@ -17,6 +17,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.Ordered;
 
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
@@ -84,6 +85,12 @@ public class FilterMode {
 		registration.addUrlPatterns("/*");
 		registration.setName("FrontCacheFilter");
 		registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
+		// A guard rule that holds a request and then serves it - a pace: (chapter 23) or delay:<d> alone -
+		// parks it in Servlet async and releases it by an ASYNC dispatch, which must come back through the
+		// filter: web.xml's <async-supported>true</async-supported> and <dispatcher>REQUEST</dispatcher>
+		// <dispatcher>ASYNC</dispatcher>. Spring Boot maps a filter for REQUEST alone unless told.
+		registration.setAsyncSupported(true);
+		registration.setDispatcherTypes(DispatcherType.REQUEST, DispatcherType.ASYNC);
 		return registration;
 	}
 
