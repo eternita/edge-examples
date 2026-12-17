@@ -30,7 +30,7 @@ docker compose up -d --wait
 
 | | |
 |---|---|
-| http://localhost:8080 | the store, through the edge (Frontcache 2.15.0, the published image) |
+| http://localhost:8080 | the store, through the edge (Frontcache 2.16.0, the published image) |
 | http://localhost:8000 | the same store straight from the origin, plus its counters at `/origin/stats` |
 | http://localhost:7080 | the Frontcache console: realtime stats, cached keys, config (bound to 127.0.0.1) |
 
