@@ -31,7 +31,7 @@ container. Each directory's README has the rest.
 ## Elsewhere
 
 - Installing Frontcache: [install guide](https://github.com/eternita/frontcache/blob/main/docs/install-guide.md)
-- How it works, and the `x-frontcache-component-*` header contract: [concepts](https://github.com/eternita/frontcache/blob/main/docs/concept.md)
+- How it works, and the `x-frontcache-component-*` header contract: [concepts](https://github.com/eternita/frontcache/blob/main/docs/cache-concept.md)
 - Logs into Elasticsearch + Kibana: [log-analytics](https://github.com/eternita/frontcache/tree/main/log-analytics), in the Frontcache repository
 - Plugins, and a template for one of your own: [eternita/edge-plugins](https://github.com/eternita/edge-plugins)
 

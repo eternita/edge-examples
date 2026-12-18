@@ -41,6 +41,6 @@ personalised part of the page is two small requests that run no query, and the e
 The guest warms the page in this chapter because a signed-in customer's request never writes the cache. That is
 [chapter 4](04-visitor-types.md)'s `no-store`.
 
-**Read more:** [concept.md §6, Fragments and includes](https://github.com/eternita/frontcache/blob/main/docs/concept.md#6-fragments-and-includes).
+**Read more:** [cache-concept.md §6, Fragments and includes](https://github.com/eternita/frontcache/blob/main/docs/cache-concept.md#6-fragments-and-includes).
 
 **Checked by** [`tests/edge/chapter-02.hurl`](../tests/edge/chapter-02.hurl).

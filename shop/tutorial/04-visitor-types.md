@@ -41,7 +41,7 @@ session is real. `no-store` means a customer's request never writes the cache: t
 so a page that forgot to stay uncached for customers would cost a missed hit, never a leak of one customer's page to
 the next visitor.
 
-**Read more:** [concept.md §6](https://github.com/eternita/frontcache/blob/main/docs/concept.md#6-fragments-and-includes)
+**Read more:** [cache-concept.md §6](https://github.com/eternita/frontcache/blob/main/docs/cache-concept.md#6-fragments-and-includes)
 (`client=`) and the `VISITOR TYPES` section of [`bots.conf`](../frontcache/conf/bots.conf).
 
 **Checked by** [`tests/edge/chapter-04.hurl`](../tests/edge/chapter-04.hurl).

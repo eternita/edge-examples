@@ -153,7 +153,7 @@ edge's 8080 (→ 9080, through the filter) beside its own 8000. `front-cache.htt
 **client-facing** ports (80/443 behind a TLS terminator), not the port Frontcache listens on, because they drive
 redirect rewriting. The server image publishes **9080** and terminates no TLS - that is why `front-door/` exists.
 
-**The `x-frontcache-component-*` header contract** is owned by Frontcache's `docs/concept.md`;
+**The `x-frontcache-component-*` header contract** is owned by Frontcache's `docs/cache-concept.md`;
 `shop/SPEC.md` echoes it, and `shop/SPEC.md` §7 follows its `include-combining.md`. When
 it changes there, it changes here.
 

@@ -46,7 +46,7 @@ without giving up the cache, so analytics that ran inside the app keep working w
 An async call still costs the edge a thread from the same pool as the other includes, for as long as the origin takes
 to answer. A beacon that is slow under load takes threads from the fragments that are waited for. Keep it cheap.
 
-**Read more:** [concept.md §6, Fragments and includes](https://github.com/eternita/frontcache/blob/main/docs/concept.md#6-fragments-and-includes)
+**Read more:** [cache-concept.md §6, Fragments and includes](https://github.com/eternita/frontcache/blob/main/docs/cache-concept.md#6-fragments-and-includes)
 (`call`).
 
 **Checked by** [`tests/edge/chapter-08.hurl`](../tests/edge/chapter-08.hurl).
