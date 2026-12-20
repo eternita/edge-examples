@@ -34,6 +34,7 @@ container. Each directory's README has the rest.
 - How it works, and the `x-frontcache-component-*` header contract: [concepts](https://github.com/eternita/frontcache/blob/main/docs/cache-concept.md)
 - Logs into Elasticsearch + Kibana: [log-analytics](https://github.com/eternita/frontcache/tree/main/log-analytics), in the Frontcache repository
 - Plugins, and a template for one of your own: [eternita/edge-plugins](https://github.com/eternita/edge-plugins)
+- Operating a node with an AI agent: the [operator skill](https://github.com/eternita/frontcache/tree/main/skills/frontcache-operator), whose README tries it against this shop
 
 ## License
 
