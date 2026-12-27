@@ -77,7 +77,7 @@ to recover instead of a queue of retries.
 `reload-resilience` (`/frontcache-io?action=reload-resilience`, or the console) re-reads that file, and also resets
 every breaker. The chapter's test uses it to start from a closed circuit.
 
-**Read more:** [resilience-command-flow.md](https://github.com/eternita/frontcache/blob/main/docs/resilience-command-flow.md)
-and its [Fallbacks](https://github.com/eternita/frontcache/blob/main/docs/resilience-command-flow.md#fallbacks) section.
+**Read more:** [resilience-command-flow.md](https://github.com/eternita/frontedge/blob/main/docs/resilience-command-flow.md)
+and its [Fallbacks](https://github.com/eternita/frontedge/blob/main/docs/resilience-command-flow.md#fallbacks) section.
 
 **Checked by** [`tests/edge/chapter-09.hurl`](../tests/edge/chapter-09.hurl).

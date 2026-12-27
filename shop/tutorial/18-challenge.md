@@ -52,7 +52,7 @@ never sends anyone to a page that cannot let them through. That is the Community
 runs: no challenge provider ships with it. `/fc-x/` is reserved for plugins all the same. The edge answers it itself,
 the origin never sees it, and a path no plugin owns is a one-line `404`.
 
-**Read more:** [guard-getting-started.md §4.1-§4.2](https://github.com/eternita/frontcache/blob/main/docs/guard-getting-started.md#42-sending-a-visitor-to-a-challenge-challenge)
+**Read more:** [guard-getting-started.md §4.1-§4.2](https://github.com/eternita/frontedge/blob/main/docs/guard-getting-started.md#42-sending-a-visitor-to-a-challenge-challenge)
 (the pass, and the challenge).
 
 **Checked by** [`tests/edge/chapter-18.hurl`](../tests/edge/chapter-18.hurl).

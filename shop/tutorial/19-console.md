@@ -85,8 +85,8 @@ reconfigure the fleet. With a user configured, each Configs screen gets an edito
 or to all of them, through the call above. Either way the console must never be reachable from the internet: it holds
 the api key of every node it reads, and it can invalidate their caches.
 
-**Read more:** [console-dashboards.md](https://github.com/eternita/frontcache/blob/main/docs/console-dashboards.md)
-and [install-guide.md §E](https://github.com/eternita/frontcache/blob/main/docs/install-guide.md#e-console--realtime-stats-and-cache-management)
+**Read more:** [console-dashboards.md](https://github.com/eternita/frontedge/blob/main/docs/console-dashboards.md)
+and [install-guide.md §E](https://github.com/eternita/frontedge/blob/main/docs/install-guide.md#e-console--realtime-stats-and-cache-management)
 (the console's own config).
 
 **Checked by** [`tests/edge/chapter-19.hurl`](../tests/edge/chapter-19.hurl). It reads the console's Edges status and

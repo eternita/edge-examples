@@ -74,6 +74,6 @@ That is 20 pages a minute per address, and then, on this node, a `429`. [Chapter
 `challenge` part. A scraper that copies every header a browser sends passes all of this. Rate limits and the honeypot
 ([chapter 16](16-honeypot.md)) catch others.
 
-**Read more:** [guard-getting-started.md §4.5](https://github.com/eternita/frontcache/blob/main/docs/guard-getting-started.md#45-telling-browsers-from-things-that-claim-to-be-one).
+**Read more:** [guard-getting-started.md §4.5](https://github.com/eternita/frontedge/blob/main/docs/guard-getting-started.md#45-telling-browsers-from-things-that-claim-to-be-one).
 
 **Checked by** [`tests/edge/chapter-15.hurl`](../tests/edge/chapter-15.hurl).

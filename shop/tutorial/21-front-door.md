@@ -110,8 +110,8 @@ every URL the edge writes. It does not suit this laptop, where the same edge is 
 [`front-door/`](https://github.com/eternita/edge-examples/tree/main/front-door), beside this directory in the repository, is the production-shaped recipe: `:80` redirecting
 to `:443`, HTTP/2, the unbuffered `/fc-dashboard.stream` and a smoke test.
 
-**Read more:** [console-dashboards.md, *the recurring trap*](https://github.com/eternita/frontcache/blob/main/docs/console-dashboards.md)
-and [docker.md](https://github.com/eternita/frontcache/blob/main/docs/docker.md).
+**Read more:** [console-dashboards.md, *the recurring trap*](https://github.com/eternita/frontedge/blob/main/docs/console-dashboards.md)
+and [docker.md](https://github.com/eternita/frontedge/blob/main/docs/docker.md).
 
 **Checked by** [`tests/edge/chapter-21.hurl`](../tests/edge/chapter-21.hurl), which needs the profile:
 `docker compose --profile tls --profile tests run --rm tests --test edge/chapter-21.hurl`. It checks the page, the

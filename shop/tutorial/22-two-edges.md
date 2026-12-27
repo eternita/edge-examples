@@ -102,7 +102,7 @@ realtime page streams each edge's circuits side by side. For the total across th
 [metrics board](20-metrics-and-logs.md) has a *Pages by edge* panel, stacked: start the `metrics` profile with this
 file and Prometheus finds `edge-2` by name.
 
-**Read more:** [deployment-usecases.md](https://github.com/eternita/frontcache/blob/main/docs/deployment-usecases.md)
+**Read more:** [deployment-usecases.md](https://github.com/eternita/frontedge/blob/main/docs/deployment-usecases.md)
 (the three topologies, and cluster invalidation with `FrontCacheAgentCluster`).
 
 **Checked by** [`tests/edge/chapter-22.hurl`](../tests/edge/chapter-22.hurl), which needs the second edge:

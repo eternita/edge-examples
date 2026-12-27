@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 Runnable examples for Frontcache, a reverse-proxy / servlet-filter page-fragment cache. They moved here from the
-Frontcache repository's `examples/` (`eternita/frontcache`, checked out beside this one as `../frontcache`), which
+Frontcache repository's `examples/` (`eternita/frontedge`, checked out beside this one as `../frontedge`), which
 keeps the product source, the docs and the log-analytics stack. Apache-2.0.
 
 Each top-level directory is a **standalone project**: `shop/` (Docker Compose: the Edge Supply demo store) and
@@ -17,11 +17,11 @@ They resolve `org.frontcache:*` from `https://repo.eternita.co/maven2` and run t
 `pavlikovskiy/frontcache-server` image, exactly as an application would - so each stays copyable on its own. (The
 retired `frontcache-jsp` once declared `includeBuild('../..')` to compile against the source, and had to drop it.)
 **Never reintroduce a composite build, or a relative path out of a project directory.** To try the Java origin against
-an unreleased core, `./gradlew publishToMavenLocal` in `../frontcache` and build it without Docker with
+an unreleased core, `./gradlew publishToMavenLocal` in `../frontedge` and build it without Docker with
 `mvn package -Dfrontcache.version=<that version>` (Maven reads `~/.m2` first) - and commit no such version; for the
 edge, set `FC_VERSION` to an RC image.
 
-Links into the Frontcache docs are absolute `https://github.com/eternita/frontcache/blob/main/docs/...` URLs; a
+Links into the Frontcache docs are absolute `https://github.com/eternita/frontedge/blob/main/docs/...` URLs; a
 relative path out of this repository resolves to nothing on GitHub. The `docs/...` mentions in the
 `shop/frontcache/conf/*` comments are copies of the files Frontcache ships and name its docs the way those do.
 

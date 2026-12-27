@@ -43,7 +43,7 @@ Two things to know before quoting these numbers:
 - **The origin's side is flattering to it.** Straight from `:8000` the page comes back with its `<fc:include>` markers
   unresolved: nobody fetched the header, the cards or the stock line. A real page without Frontcache would cost the
   origin all of them. For an A/B that keeps everything else the same, Frontcache's own
-  [value.md](https://github.com/eternita/frontcache/blob/main/docs/value.md) swaps the cache processor for a no-op one
+  [value.md](https://github.com/eternita/frontedge/blob/main/docs/value.md) swaps the cache processor for a no-op one
   instead, on a replay of production traffic.
 - **The edge's defaults have limits, and this load is near one.** A few cached fragments reach the origin even so (the
   "handful" above). Under a burst, the cache lookup's bulkhead (`Cache-Hit` in
@@ -53,8 +53,8 @@ Two things to know before quoting these numbers:
   climbing on `Cache-Hit` and *Threadpool Rejected* on the origin calls, and `/origin/stats` shows pages and headers
   rendered dozens of times. Sizing those pools is part of operating an edge.
 
-**Read more:** [value.md](https://github.com/eternita/frontcache/blob/main/docs/value.md), in particular
-[How to read these numbers honestly](https://github.com/eternita/frontcache/blob/main/docs/value.md#6-how-to-read-these-numbers-honestly).
+**Read more:** [value.md](https://github.com/eternita/frontedge/blob/main/docs/value.md), in particular
+[How to read these numbers honestly](https://github.com/eternita/frontedge/blob/main/docs/value.md#6-how-to-read-these-numbers-honestly).
 
 **Checked by** [`tests/edge/chapter-10.hurl`](../tests/edge/chapter-10.hurl): a load test is too noisy to assert on,
 so the test holds the countable part still. 200 views through the edge cost one page render and at most two stock

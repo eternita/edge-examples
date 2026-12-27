@@ -87,7 +87,7 @@ per 10 seconds per address, ships as a dry run and stays one here, because the l
 [chapter 10](10-what-it-buys.md) is one loud client on purpose. Its Hits are what it would have refused. A reload
 re-reads the file in place, and it zeroes the Hits.
 
-**Read more:** [guard-getting-started.md](https://github.com/eternita/frontcache/blob/main/docs/guard-getting-started.md),
+**Read more:** [guard-getting-started.md](https://github.com/eternita/frontedge/blob/main/docs/guard-getting-started.md),
 §3 (this recipe) and §6 (rolling a rule out).
 
 **Checked by** [`tests/edge/chapter-11.hurl`](../tests/edge/chapter-11.hurl).

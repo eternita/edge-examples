@@ -1,6 +1,6 @@
 # Edge Supply
 
-A small demo store with [Frontcache](https://github.com/eternita/frontcache) in front of it, and a tutorial for its
+A small demo store with [Frontcache](https://github.com/eternita/frontedge) in front of it, and a tutorial for its
 caching and its guard built on the store. Each page is cut into fragments with their own TTLs and tags. Bots get the
 SEO version, signed-in customers stop seeing the sign-up offer, and a price change refreshes exactly the fragments
 that show it. A traffic simulator plays scrapers, a search flood, a credential stuffer and a scanner against it, and
@@ -230,7 +230,7 @@ EDGE_URLS=http://localhost:9080 npm start          # :8000
 ```
 
 For the edge, download a `frontcache-server` archive
-([downloads](https://github.com/eternita/frontcache/blob/main/docs/downloads.md)), copy `frontcache/conf/*` over its
+([downloads](https://github.com/eternita/frontedge/blob/main/docs/downloads.md)), copy `frontcache/conf/*` over its
 `FRONTCACHE_HOME/conf/`, and set `front-cache.origin-host=localhost` there. The edge is then on `:9080`. To run the
 suite natively, call Hurl with
 `--variable origin=http://localhost:8000 --variable edge=http://localhost:9080 --variable console=http://localhost:7080

@@ -95,8 +95,8 @@ the line out, `docker compose restart edge`, and run the simulator without `VIA`
 **What it is not:** a defence against many addresses. Ten thousand clients each under the limit all get through. It
 stops one loud client, which is the traffic it exists for.
 
-**Read more:** [rate-limit-howto.md](https://github.com/eternita/frontcache/blob/main/docs/rate-limit-howto.md)
-(§3 step 1 is the trusted proxies) and [guard-getting-started.md §5](https://github.com/eternita/frontcache/blob/main/docs/guard-getting-started.md#5-rate-limiting-how-often-not-what).
+**Read more:** [rate-limit-howto.md](https://github.com/eternita/frontedge/blob/main/docs/rate-limit-howto.md)
+(§3 step 1 is the trusted proxies) and [guard-getting-started.md §5](https://github.com/eternita/frontedge/blob/main/docs/guard-getting-started.md#5-rate-limiting-how-often-not-what).
 
 **Checked by** [`tests/edge/chapter-13.hurl`](../tests/edge/chapter-13.hurl). It sends the flood and a shopper both
 ways: as two clients through the CDN, and as one client over the compose network.

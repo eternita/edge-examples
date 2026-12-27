@@ -63,7 +63,7 @@ holding a client instead of refusing it faster.
 What it does not do: a per-address limit stops one loud client. It does not stop a botnet that spreads its guesses
 over thousands of addresses. That takes a challenge ([chapter 18](18-challenge.md)) or the origin's own lockout.
 
-**Read more:** [rate-limit-howto.md §4.3](https://github.com/eternita/frontcache/blob/main/docs/rate-limit-howto.md)
-and [guard-getting-started.md §5.5](https://github.com/eternita/frontcache/blob/main/docs/guard-getting-started.md#55-what-this-is-not).
+**Read more:** [rate-limit-howto.md §4.3](https://github.com/eternita/frontedge/blob/main/docs/rate-limit-howto.md)
+and [guard-getting-started.md §5.5](https://github.com/eternita/frontedge/blob/main/docs/guard-getting-started.md#55-what-this-is-not).
 
 **Checked by** [`tests/edge/chapter-14.hurl`](../tests/edge/chapter-14.hurl).

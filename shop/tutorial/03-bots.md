@@ -48,8 +48,8 @@ outcome as `bot` or `guest`.
 A User-Agent is a claim, not a proof. The same file shows how a rule pins Googlebot to Google's published address
 ranges, and the guard chapters come back to clients that lie about what they are.
 
-**Read more:** [cache-concept.md §5](https://github.com/eternita/frontcache/blob/main/docs/cache-concept.md#5-the-origin-is-in-charge-of-caching)
-(the `bot:` / `guest:` prefixes) and [§6](https://github.com/eternita/frontcache/blob/main/docs/cache-concept.md#6-fragments-and-includes)
+**Read more:** [cache-concept.md §5](https://github.com/eternita/frontedge/blob/main/docs/cache-concept.md#5-the-origin-is-in-charge-of-caching)
+(the `bot:` / `guest:` prefixes) and [§6](https://github.com/eternita/frontedge/blob/main/docs/cache-concept.md#6-fragments-and-includes)
 (`client=`).
 
 **Checked by** [`tests/edge/chapter-03.hurl`](../tests/edge/chapter-03.hurl).

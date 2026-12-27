@@ -61,6 +61,6 @@ which `tests/origin/combine.hurl` catches by counting queries.
 `COMBINE=off` is this demo's switch, at the origin. On a real site the edge has a kill switch,
 `front-cache.include-processor.impl.concurrent.combine=false` in `frontcache.properties`.
 
-**Read more:** [include-combining.md](https://github.com/eternita/frontcache/blob/main/docs/include-combining.md).
+**Read more:** [include-combining.md](https://github.com/eternita/frontedge/blob/main/docs/include-combining.md).
 
 **Checked by** [`tests/edge/chapter-07.hurl`](../tests/edge/chapter-07.hurl).

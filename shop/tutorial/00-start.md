@@ -68,7 +68,7 @@ http://localhost:8090 with the numbers graphed beside them. It is made for a scr
 docker compose --profile lab up -d --wait
 ```
 
-**Read more:** [cache-concept.md](https://github.com/eternita/frontcache/blob/main/docs/cache-concept.md) - what Frontcache is, in
+**Read more:** [cache-concept.md](https://github.com/eternita/frontedge/blob/main/docs/cache-concept.md) - what Frontcache is, in
 one page.
 
 **Checked by** [`tests/edge/chapter-00.hurl`](../tests/edge/chapter-00.hurl).

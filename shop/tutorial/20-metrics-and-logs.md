@@ -97,8 +97,8 @@ or `dry-run`, which is how you size a limit before switching it on (chapter 11):
 sum(rate(frontcache_guard_actions_total{result="dry-run"}[5m])) by (name)
 ```
 
-**Read more:** [console-dashboards.md §2 and §5](https://github.com/eternita/frontcache/blob/main/docs/console-dashboards.md#2-prometheus--grafana--fc-metrics)
-(every series, and the logs), and the [log-analytics](https://github.com/eternita/frontcache/tree/main/log-analytics)
+**Read more:** [console-dashboards.md §2 and §5](https://github.com/eternita/frontedge/blob/main/docs/console-dashboards.md#2-prometheus--grafana--fc-metrics)
+(every series, and the logs), and the [log-analytics](https://github.com/eternita/frontedge/tree/main/log-analytics)
 stack, which indexes the four logs into Elasticsearch with ready-made dashboards.
 
 **Checked by** [`tests/edge/chapter-20.hurl`](../tests/edge/chapter-20.hurl), which needs the profile:

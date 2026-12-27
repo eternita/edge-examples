@@ -58,6 +58,6 @@ Without a session the origin's answer to `/account` is always "sign in", so the 
 - **No loop.** The target, `/login`, does not match the rule's own condition. A rule whose target its condition
   matches is refused when the file loads, and the usual fix is an `allow` rule for the sign-in page above it.
 
-**Read more:** [guard-getting-started.md §4](https://github.com/eternita/frontcache/blob/main/docs/guard-getting-started.md#4-recipe-send-logged-out-visitors-to-the-login-page).
+**Read more:** [guard-getting-started.md §4](https://github.com/eternita/frontedge/blob/main/docs/guard-getting-started.md#4-recipe-send-logged-out-visitors-to-the-login-page).
 
 **Checked by** [`tests/edge/chapter-12.hurl`](../tests/edge/chapter-12.hurl).

@@ -55,6 +55,6 @@ the price, so dropping the card is enough. That is the payoff of cutting a page 
 The console's **Invalidate** screen makes the same call. `filter` also takes a regular expression over URLs, and `*`
 empties the cache, which is how every chapter starts.
 
-**Read more:** [cache-concept.md §9, Invalidation and management](https://github.com/eternita/frontcache/blob/main/docs/cache-concept.md#9-invalidation-and-management).
+**Read more:** [cache-concept.md §9, Invalidation and management](https://github.com/eternita/frontedge/blob/main/docs/cache-concept.md#9-invalidation-and-management).
 
 **Checked by** [`tests/edge/chapter-05.hurl`](../tests/edge/chapter-05.hurl).

@@ -110,9 +110,9 @@ catalogue pages a second, ten ahead of that at once. Googlebot crawls a page a s
 that asks faster waits its turn and is still served. A rule that holds is not terminal: `impostor-limit`, above it,
 still answers the impostor first once it is over its 20 a minute.
 
-**Read more:** [guard-getting-started.md](https://github.com/eternita/frontcache/blob/main/docs/guard-getting-started.md)
+**Read more:** [guard-getting-started.md](https://github.com/eternita/frontedge/blob/main/docs/guard-getting-started.md)
 (every rule above, and §4.6-§4.7 for `delay:` and `pace:`), and
-[rate-limit-howto.md §4.4](https://github.com/eternita/frontcache/blob/main/docs/rate-limit-howto.md) (the crawler
+[rate-limit-howto.md §4.4](https://github.com/eternita/frontedge/blob/main/docs/rate-limit-howto.md) (the crawler
 you want to slow down, not block).
 
 **Checked by** [`tests/edge/chapter-23.hurl`](../tests/edge/chapter-23.hurl), and in CI by the simulator:

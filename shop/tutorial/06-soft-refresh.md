@@ -60,7 +60,7 @@ Two cases are not served stale. A signed-in customer ([chapter 4](04-visitor-typ
 copy, because the refresh would carry their cookie and store what the origin rendered for them. The cache warmer
 refreshes in line, so that its pacing means something.
 
-**Read more:** [cache-concept.md §5](https://github.com/eternita/frontcache/blob/main/docs/cache-concept.md#5-the-origin-is-in-charge-of-caching)
+**Read more:** [cache-concept.md §5](https://github.com/eternita/frontedge/blob/main/docs/cache-concept.md#5-the-origin-is-in-charge-of-caching)
 (`x-frontcache-component-refresh`).
 
 **Checked by** [`tests/edge/chapter-06.hurl`](../tests/edge/chapter-06.hurl).

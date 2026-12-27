@@ -1,6 +1,6 @@
 # edge-examples
 
-Runnable examples for [Frontcache](https://github.com/eternita/frontcache): an app with Frontcache in front of it or
+Runnable examples for [Frontcache](https://github.com/eternita/frontedge): an app with Frontcache in front of it or
 inside it, each one a standalone project that consumes the **published** artifacts (`org.frontcache:*` from
 `https://repo.eternita.co/maven2`, and the `pavlikovskiy/frontcache-server` container image) - never a Frontcache
 source checkout. Copy a directory anywhere and it still runs.
@@ -11,7 +11,7 @@ source checkout. Copy a directory anywhere and it still runs.
 | [front-door/](front-door/) | nginx on 80/443 in front of Frontcache - TLS, gzip, asset bypass, an unbuffered dashboard stream - as two containers or on a VM, with a Docker smoke test | #2 / #3 |
 
 The topology numbers are the ones Frontcache's
-[deployment use cases](https://github.com/eternita/frontcache/blob/main/docs/deployment-usecases.md) use:
+[deployment use cases](https://github.com/eternita/frontedge/blob/main/docs/deployment-usecases.md) use:
 **#1** filter inside a Java app, **#2** standalone proxy in front of an app in any language, **#3** GSLB → N
 standalone edges → a Java origin that also runs the filter.
 
@@ -30,11 +30,11 @@ container. Each directory's README has the rest.
 
 ## Elsewhere
 
-- Installing Frontcache: [install guide](https://github.com/eternita/frontcache/blob/main/docs/install-guide.md)
-- How it works, and the `x-frontcache-component-*` header contract: [concepts](https://github.com/eternita/frontcache/blob/main/docs/cache-concept.md)
-- Logs into Elasticsearch + Kibana: [log-analytics](https://github.com/eternita/frontcache/tree/main/log-analytics), in the Frontcache repository
+- Installing Frontcache: [install guide](https://github.com/eternita/frontedge/blob/main/docs/install-guide.md)
+- How it works, and the `x-frontcache-component-*` header contract: [concepts](https://github.com/eternita/frontedge/blob/main/docs/cache-concept.md)
+- Logs into Elasticsearch + Kibana: [log-analytics](https://github.com/eternita/frontedge/tree/main/log-analytics), in the Frontcache repository
 - Plugins, and a template for one of your own: [eternita/edge-plugins](https://github.com/eternita/edge-plugins)
-- Operating a node with an AI agent: the [operator skill](https://github.com/eternita/frontcache/tree/main/skills/frontcache-operator), whose README tries it against this shop
+- Operating a node with an AI agent: the [operator skill](https://github.com/eternita/frontedge/tree/main/skills/frontcache-operator), whose README tries it against this shop
 
 ## License
 

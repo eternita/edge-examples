@@ -36,6 +36,6 @@ this store.
 The origin's own counters are never reachable through the edge: `curl -i http://localhost:8080/origin/stats` is a
 `404`, from a guard rule in `guard-rules.conf` (the guard chapters come later).
 
-**Read more:** [cache-concept.md §5, The origin is in charge of caching](https://github.com/eternita/frontcache/blob/main/docs/cache-concept.md#5-the-origin-is-in-charge-of-caching).
+**Read more:** [cache-concept.md §5, The origin is in charge of caching](https://github.com/eternita/frontedge/blob/main/docs/cache-concept.md#5-the-origin-is-in-charge-of-caching).
 
 **Checked by** [`tests/edge/chapter-01.hurl`](../tests/edge/chapter-01.hurl).

@@ -60,7 +60,7 @@ such list. Set `trusted-proxies` before you write a `client-ip:` rule.
 The origin's admin should still authenticate its callers. This rule keeps the endpoint off the internet, and it does
 not replace that.
 
-**Read more:** [guard-getting-started.md §2](https://github.com/eternita/frontcache/blob/main/docs/guard-getting-started.md#2-the-format)
-(`client-ip:`) and [§5.1](https://github.com/eternita/frontcache/blob/main/docs/guard-getting-started.md#51-the-one-thing-you-must-configure).
+**Read more:** [guard-getting-started.md §2](https://github.com/eternita/frontedge/blob/main/docs/guard-getting-started.md#2-the-format)
+(`client-ip:`) and [§5.1](https://github.com/eternita/frontedge/blob/main/docs/guard-getting-started.md#51-the-one-thing-you-must-configure).
 
 **Checked by** [`tests/edge/chapter-17.hurl`](../tests/edge/chapter-17.hurl).

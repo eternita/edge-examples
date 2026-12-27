@@ -71,6 +71,6 @@ while, and a rule naming that list decides what it gets.
 
 Never point a trap at a path a real page links to visibly, or at one your own tools fetch (a link checker, a warmer).
 
-**Read more:** [guard-getting-started.md §4.4](https://github.com/eternita/frontcache/blob/main/docs/guard-getting-started.md#44-a-honeypot-trap).
+**Read more:** [guard-getting-started.md §4.4](https://github.com/eternita/frontedge/blob/main/docs/guard-getting-started.md#44-a-honeypot-trap).
 
 **Checked by** [`tests/edge/chapter-16.hurl`](../tests/edge/chapter-16.hurl).

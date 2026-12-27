@@ -166,7 +166,7 @@ back. Neither are `/static/*` and the not-found page.
 ## 7. Include combining
 
 `/fragments/product-card` implements the combine contract of Frontcache's
-[include-combining.md](https://github.com/eternita/frontcache/blob/main/docs/include-combining.md) §4-§5. A request
+[include-combining.md](https://github.com/eternita/frontedge/blob/main/docs/include-combining.md) §4-§5. A request
 carrying `fc-combine` is a combined request. The pages that show cards (`/`, `/c/{category}`, `/search`) ask for it
 with `combine="true"` on each card's include, unless `COMBINE=off` (§2): then they write the same includes without
 it, and the edge fetches the cards one by one.
